@@ -7,7 +7,7 @@ import { getConfig, updateSettings } from './settings.js';
 import { logAction } from './audit.js';
 import {
   WEBHOOK_DEFAULTS, RESULT_NAMES, validateWebhookConfig, webhookConfig,
-  buildRegistration, sendToNedarim, spoken, logWebhook,
+  buildRegistration, sendToNedarim, logWebhook,
 } from '../nedarim-card/webhook.js';
 
 const RESULTS = Object.keys(RESULT_NAMES);
@@ -85,7 +85,6 @@ async function saveConfig(request, env, ctx) {
   const next = validateWebhookConfig(b.config || {});
   const changes = {};
   if (before.enabled !== next.enabled) changes['מצב'] = next.enabled ? 'הופעל' : 'כובה';
-  if (before.token !== next.token) changes['קוד אבטחה'] = next.token ? (before.token ? 'הוחלף' : 'הוגדר') : 'הוסר';
   for (const k of Object.keys(FIELD_NAMES)) if (before.fields[k] !== next.fields[k]) changes[`פרמטר ${FIELD_NAMES[k]}`] = `${before.fields[k]} ← ${next.fields[k]}`;
   if (before.skip_value !== next.skip_value) changes['ערך דילוג'] = next.skip_value || '(ללא)';
   if (before.require_zeout !== next.require_zeout) changes['חובת ת"ז'] = next.require_zeout ? 'כן' : 'לא';
@@ -93,8 +92,6 @@ async function saveConfig(request, env, ctx) {
   if (before.send_group !== next.send_group) changes['שליחת קבוצה'] = next.send_group ? 'כן' : 'לא';
   if (before.notify_errors !== next.notify_errors) changes['מייל על שגיאה'] = next.notify_errors ? 'כן' : 'לא';
   if (before.comment !== next.comment) changes['הערה בכרטיס'] = 'עודכנה';
-  const msgs = Object.keys(next.messages).filter((k) => before.messages[k] !== next.messages[k]);
-  if (msgs.length) changes['הודעות'] = msgs.map((k) => RESULT_NAMES[k] || k).join(', ');
   if (Object.keys(changes).length) {
     await updateSettings(env, { webhook_config: next });
     await logAction(env, request, ctx, { kind: 'admin', action: 'עדכון הגדרות Webhook', details: changes });
@@ -117,7 +114,7 @@ async function retry(request, env, ctx, id) {
   const r = await sendToNedarim(cfg, reg.query, env);
   const newId = await logWebhook(env, {
     created_at: israelNow(), ip: '', method: 'RETRY', params, person: reg.person, sent: reg.query,
-    result: r.result, nedarim_message: r.nedarim_message, spoken: spoken(wh, r.result, r.nedarim_message),
+    result: r.result, nedarim_message: r.nedarim_message,
     duration_ms: Date.now() - started, retried_from: id, by_name: ctx?.account?.display_name || '',
   });
   const name = `${reg.person.first} ${reg.person.last}`.trim();
@@ -129,7 +126,7 @@ async function retry(request, env, ctx, id) {
   return json({ id: newId, result: r.result, result_name: RESULT_NAMES[r.result], message: r.nedarim_message });
 }
 
-// בדיקה בלי שליחה: מה היה נשלח לנדרים ומה היה מושמע
+// בדיקה בלי שליחה: מה היה נשלח לנדרים
 async function test(request, env) {
   const b = await readJson(request);
   const cfg = await getConfig(env);
@@ -138,14 +135,12 @@ async function test(request, env) {
   for (const [k, v] of Object.entries(b.params || {})) if (/^[A-Za-z0-9_]{1,40}$/.test(k)) params[k] = String(v).slice(0, 200);
   const reg = buildRegistration(cfg, wh, params);
   let result = 'ok';
-  if (wh.token && params.token !== wh.token) result = 'bad_token';
-  else if (!wh.enabled) result = 'disabled';
+  if (!wh.enabled) result = 'disabled';
   else if (reg.missing) result = 'missing';
   else if (!cfg.nedarim_mosad_id || !cfg.nedarim_api_password) result = 'config';
   return json({
     result, result_name: RESULT_NAMES[result], person: reg.person, missing: reg.missing,
     query: result === 'ok' ? reg.query : null,
-    spoken: spoken(wh, result, reg.missing),
   });
 }
 

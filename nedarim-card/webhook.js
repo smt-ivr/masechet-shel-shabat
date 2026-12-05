@@ -2,8 +2,8 @@
 // https://smti.uk/masechet/nedarim-card/webhook
 //
 // מספר המוסד ומפתח ה-API של נדרים נלקחים מהגדרות המערכת במסד (ms_settings).
-// כל ההגדרות של ה-Webhook (הפעלה, שמות הפרמטרים, ההודעות שמושמעות, ההערה בכרטיס, קוד אבטחה)
-// נערכות בדף הניהול בלשונית "Webhook", וכל קריאה נשמרת בהיסטוריה (ms_webhook_log).
+// השלוחה בימות היא Webhook בלבד: היא שולחת את פרטי הרישום ולא משתמשת בתשובה ולא שולחת פרמטרים נוספים.
+// ההגדרות (הפעלה, שמות הפרמטרים, ההערה בכרטיס, מייל על כשלון) נערכות בדף הניהול בלשונית "Webhook", וכל קריאה נשמרת בהיסטוריה (ms_webhook_log).
 
 import { ensureSchema } from '../api/schema.js';
 import { getConfig, getStatuses, fillTemplate } from '../api/settings.js';
@@ -14,7 +14,6 @@ const NEDARIM_URL = 'https://www.matara.pro/nedarimplus/Mechubad/Reports/ManageR
 
 export const WEBHOOK_DEFAULTS = {
   enabled: true,
-  token: '',                 // ריק = בלי בדיקה. אחרת השלוחה צריכה לשלוח ?token=...
   fields: { first: 'P000', last: 'P001', zeout: 'EnterId', phone1: 'P051', phone2: 'P052', group: 'P050' },
   skip_value: 'Next',        // ערך שמשמעותו "דילוג" (למשל טלפון 2)
   require_zeout: false,
@@ -22,21 +21,11 @@ export const WEBHOOK_DEFAULTS = {
   send_group: true,
   comment: 'נוצר באופן אוטומטי דרך מערכת מסכת של שבת, באמצעות S.M.T, בתאריך {תאריך עברי} ({תאריך}) בשעה {שעה}, שלוחה: {שלוחה}, מזהה הרשמה: {מזהה הרשמה}, קטגוריה: {קטגוריה}',
   notify_errors: false,
-  messages: {
-    ok: 'הרישום בוצע בהצלחה',
-    exists: 'הלקוח כבר רשום במערכת',
-    error: 'אירעה שגיאה: {שגיאה}',
-    missing: 'לא התקבלו פרטי רישום',
-    disabled: 'הרישום סגור כעת',
-    config: 'שגיאת הגדרות בשרת',
-    comm: 'שגיאת תקשורת',
-    bad_token: 'אין הרשאה',
-  },
 };
 
 export const RESULT_NAMES = {
   ok: 'נרשם בהצלחה', exists: 'כבר רשום', error: 'שגיאה מנדרים', missing: 'חסרים פרטים',
-  disabled: 'ה-Webhook כבוי', config: 'חסרות הגדרות נדרים', comm: 'תקלת תקשורת', bad_token: 'קוד אבטחה שגוי',
+  disabled: 'ה-Webhook כבוי', config: 'חסרות הגדרות נדרים', comm: 'תקלת תקשורת',
 };
 
 const PARAM_RE = /^[A-Za-z0-9_]{1,40}$/;
@@ -50,7 +39,6 @@ export function validateWebhookConfig(input) {
   const D = WEBHOOK_DEFAULTS;
   const out = {
     enabled: c.enabled !== false,
-    token: s(c.token, 80),
     fields: {},
     skip_value: s(c.skip_value ?? D.skip_value, 30),
     require_zeout: !!c.require_zeout,
@@ -58,15 +46,12 @@ export function validateWebhookConfig(input) {
     send_group: c.send_group !== false,
     comment: s(c.comment ?? D.comment, 1000),
     notify_errors: !!c.notify_errors,
-    messages: {},
   };
-  if (out.token && !/^[\w-]{4,80}$/.test(out.token)) throw badRequest('קוד האבטחה יכול להכיל רק אותיות באנגלית, ספרות, מקף וקו תחתון (לפחות 4)');
   for (const k of Object.keys(D.fields)) {
     const v = s(c.fields?.[k] || D.fields[k], 40);
     if (!PARAM_RE.test(v)) throw badRequest(`שם פרמטר לא תקין: ${v}`);
     out.fields[k] = v;
   }
-  for (const k of Object.keys(D.messages)) out.messages[k] = s(c.messages?.[k] || D.messages[k], 200);
   return out;
 }
 
@@ -74,14 +59,8 @@ export function webhookConfig(cfg) {
   try { return validateWebhookConfig(cfg.webhook_config || {}); } catch { return validateWebhookConfig({}); }
 }
 
-// ניקוי תווים ששוברים את מחרוזת ההשמעה (נקודה, מקף, = , & , גרשיים, פסיק)
-const clean = (str) => String(str ?? '').replace(/[.\-=&"',]/g, ' ').replace(/\s+/g, ' ').trim();
-
-const yemot = (text) =>
-  new Response(`id_list_message=t-${clean(text)}&`, {
-    status: 200,
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-  });
+// השלוחה לא משתמשת בתשובה – מחזירים תשובה קצרה בלבד
+const done = (result) => new Response(result, { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 
 async function readParams(request) {
   const params = Object.fromEntries(new URL(request.url).searchParams);
@@ -156,10 +135,6 @@ export async function sendToNedarim(cfg, query, env) {
   return { result: 'error', nedarim_message: msg };
 }
 
-export function spoken(wh, result, nedMsg) {
-  return fillTemplate(wh.messages[result] || wh.messages.error, { 'שגיאה': nedMsg || '' });
-}
-
 export async function logWebhook(env, row) {
   try {
     const r = await env.DB.prepare(
@@ -169,7 +144,7 @@ export async function logWebhook(env, row) {
     ).bind(
       row.created_at, row.ip || '', row.method || '', row.person?.zeout || '', row.person?.first || '', row.person?.last || '',
       row.person?.phone1 || '', row.person?.phone2 || '', row.person?.group_code || '', row.person?.group_name || '',
-      row.result, s(row.spoken, 300), s(row.nedarim_message, 500), JSON.stringify(row.params || {}).slice(0, 4000),
+      row.result, null, s(row.nedarim_message, 500), JSON.stringify(row.params || {}).slice(0, 4000),
       row.sent ? JSON.stringify(row.sent).slice(0, 2000) : null, row.duration_ms || 0, row.retried_from || null, row.by_name || null,
     ).run();
     return r.meta.last_row_id;
@@ -209,13 +184,12 @@ export async function handleWebhook(request, env, ctx) {
   let cfg = null;
   const finish = async (result, extra = {}) => {
     Object.assign(log, extra, { result, duration_ms: Date.now() - started });
-    log.spoken = spoken(wh, result, log.nedarim_message);
     try { await logWebhook(env, log); } catch { /* ignore */ }
     if (cfg && wh.notify_errors && isError(result)) {
       const job = notifyWebhookError(env, cfg, { person: log.person || {}, result, nedarim_message: log.nedarim_message, when: log.created_at });
       if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
     }
-    return yemot(log.spoken);
+    return done(result);
   };
   try {
     await ensureSchema(env);
@@ -226,7 +200,6 @@ export async function handleWebhook(request, env, ctx) {
     const reg = buildRegistration(cfg, wh, p);
     log.person = reg.person;
 
-    if (wh.token && p.token !== wh.token) return finish('bad_token');
     if (!wh.enabled) return finish('disabled');
     if (reg.missing) return finish('missing', { nedarim_message: reg.missing });
     if (!cfg.nedarim_mosad_id || !cfg.nedarim_api_password) return finish('config', { nedarim_message: 'מספר מוסד או מפתח נדרים לא הוגדרו' });
