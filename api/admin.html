@@ -100,6 +100,7 @@
     <button data-tab="actions"><i class="fa fa-list"></i> יומן פעולות</button>
     <button data-tab="logins"><i class="fa fa-sign-in"></i> יומן כניסות</button>
     <button data-tab="netfree"><i class="fa fa-ban"></i> נטפרי <span id="nfBadge" class="tag off" style="display:none; margin:0 4px 0 0"></span></button>
+    <button data-tab="webhook"><i class="fa fa-plug"></i> Webhook רישום <span id="whBadge" class="tag off" style="display:none; margin:0 4px 0 0"></span></button>
     <button data-tab="settings"><i class="fa fa-sliders"></i> הגדרות</button>
   </nav>
   <main>
@@ -243,6 +244,99 @@
           <tbody id="nfRows"></tbody>
         </table>
         <div class="more"><button class="secondary hidden" id="nfMore">עוד</button></div>
+      </div>
+    </section>
+
+    <!-- Webhook רישום מהטלפון -->
+    <section id="tab-webhook" class="hidden">
+      <div class="card">
+        <div class="toolbar">
+          <div><h2>Webhook רישום מהטלפון לנדרים פלוס</h2><p class="sub">כל רישום שמגיע מהשלוחה בטלפון נקלט כאן, נשלח לנדרים פלוס כלקוח חדש, ונשמר בהיסטוריה</p></div>
+          <div class="filters">
+            <label class="check" style="min-width:0"><input type="checkbox" id="whQuickOn"> <b id="whQuickLbl">פעיל</b></label>
+            <button type="button" class="secondary small" id="whTestBtn"><i class="fa fa-flask"></i> בדיקה בלי שליחה</button>
+          </div>
+        </div>
+        <div id="whWarn"></div>
+        <label class="f">הכתובת להגדרה בשלוחה בימות המשיח</label>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+          <input id="whUrl" class="ltr" readonly style="flex:1; min-width:260px; background:#f8f9fb">
+          <button type="button" class="secondary small" id="whCopy"><i class="fa fa-copy"></i> העתקה</button>
+        </div>
+        <div class="hint" id="whUrlHint"></div>
+        <div id="whSummary" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px"></div>
+      </div>
+
+      <details class="card" id="whSettingsCard">
+        <summary style="cursor:pointer; font-weight:500; color:var(--primary); font-size:1.05rem"><i class="fa fa-sliders"></i> הגדרות ה-Webhook</summary>
+        <form id="whForm" style="margin-top:14px">
+          <fieldset>
+            <legend><i class="fa fa-power-off"></i> הפעלה ואבטחה</legend>
+            <label class="check"><input type="checkbox" id="whOn"> ה-Webhook פעיל (כשהוא כבוי מושמעת הודעת "סגור" ושום דבר לא נשלח לנדרים)</label>
+            <div class="grid" style="margin-top:12px">
+              <div>
+                <label class="f" for="whToken">קוד אבטחה (לא חובה)</label>
+                <div style="display:flex; gap:6px"><input id="whToken" class="ltr" autocomplete="off" placeholder="ריק = בלי בדיקה"><button type="button" class="secondary small" id="whGen" title="יצירת קוד אקראי"><i class="fa fa-random"></i></button></div>
+                <div class="hint">אם מוגדר – רק קריאה עם הקוד בכתובת נקלטת. אחרי שינוי צריך לעדכן את הכתובת בשלוחה!</div>
+              </div>
+              <div>
+                <label class="check"><input type="checkbox" id="whNotify"> מייל למנהלים על כל רישום שנכשל</label>
+                <div class="hint" id="whMailHint"></div>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend><i class="fa fa-list-alt"></i> הפרמטרים שהשלוחה שולחת</legend>
+            <p class="hint" style="margin:0 0 10px">השם של כל נתון כפי שהוא מגיע מימות (למשל P000). אם משנים את סדר השאלות בשלוחה – מעדכנים כאן</p>
+            <div class="grid" id="whFields"></div>
+            <div class="grid" style="margin-top:12px">
+              <div><label class="f" for="whSkip">ערך שמשמעותו "דילוג"</label><input id="whSkip" class="ltr" placeholder="Next"><div class="hint">שדה עם הערך הזה נחשב ריק (למשל טלפון 2 שלא הוקש)</div></div>
+              <div>
+                <label class="check"><input type="checkbox" id="whReqZeout"> לא לרשום בלי ת"ז</label>
+                <label class="check" style="margin-top:6px"><input type="checkbox" id="whReqName"> לא לרשום בלי שם פרטי ושם משפחה</label>
+                <label class="check" style="margin-top:6px"><input type="checkbox" id="whGroup"> לשלוח לנדרים את הקבוצה (לפי הסטטוסים בהגדרות)</label>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend><i class="fa fa-sticky-note-o"></i> ההערה שנכתבת בכרטיס הלקוח בנדרים</legend>
+            <textarea id="whComment" style="min-height:70px"></textarea>
+            <div class="hint">אפשר להשתמש ב: {שם} {תז} {טלפון} {טלפון מתקשר} {קטגוריה} {שם הקטגוריה} {תאריך} {תאריך עברי} {שעה} {שלוחה} {מזהה הרשמה}</div>
+          </fieldset>
+          <fieldset>
+            <legend><i class="fa fa-volume-up"></i> ההודעות שמושמעות למתקשר</legend>
+            <div class="grid" id="whMsgs"></div>
+            <div class="hint">בהודעת השגיאה אפשר להשתמש ב-{שגיאה}. נקודות, פסיקים ומקפים מוסרים אוטומטית לפני ההשמעה</div>
+          </fieldset>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button type="submit" id="whSave"><i class="fa fa-save"></i> שמירת ההגדרות</button>
+            <button type="button" class="secondary" id="whDefaults"><i class="fa fa-undo"></i> ברירת המחדל</button>
+          </div>
+          <div class="msg" id="whMsg"></div>
+        </form>
+      </details>
+
+      <div class="card">
+        <div class="toolbar">
+          <div><h2>היסטוריה</h2><p class="sub">כל קריאה ל-Webhook: מי נרשם, מה נשלח לנדרים, מה ענו ומה הושמע. רישום שנכשל אפשר לשלוח שוב</p></div>
+          <div class="filters">
+            <select id="whFResult"><option value="">כל התוצאות</option><option value="failed">נכשלו (שגיאה / תקשורת / הגדרות)</option></select>
+            <input type="date" id="whFFrom" title="מתאריך">
+            <input type="date" id="whFTo" title="עד תאריך">
+            <input id="whFQuery" placeholder="חיפוש שם, ת&quot;ז, טלפון…">
+            <button type="button" class="secondary small" id="whRefresh"><i class="fa fa-refresh"></i> רענון</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>זמן</th><th>שם</th><th>ת"ז</th><th>טלפונים</th><th>קבוצה</th><th>תוצאה</th><th>פירוט</th><th></th></tr></thead>
+          <tbody id="whRows"></tbody>
+        </table>
+        <div class="more"><button class="secondary hidden" id="whMore">עוד</button></div>
+        <div style="margin-top:14px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end" class="details">
+          ניקוי היסטוריה ישנה מ-
+          <select id="whClearDays" style="width:auto"><option value="90">90 יום</option><option value="180">חצי שנה</option><option value="365">שנה</option><option value="0">הכול</option></select>
+          <button type="button" class="danger small" id="whClear"><i class="fa fa-trash"></i> מחיקה</button>
+        </div>
       </div>
     </section>
 
@@ -397,6 +491,12 @@
 </dialog>
 
 <!-- תצוגה מקדימה -->
+<dialog id="whDlg" style="width:min(640px, calc(100% - 32px))">
+  <div class="dlg-head"><h3 id="whDlgTitle">פרטי רישום</h3><button type="button" data-close aria-label="סגירה">×</button></div>
+  <div class="dlg-body" id="whDlgBody"></div>
+  <div class="dlg-foot" id="whDlgFoot"></div>
+</dialog>
+
 <dialog id="previewDlg" style="width:min(680px, calc(100% - 32px))">
   <div class="dlg-head"><h3 id="previewSubject">תצוגה מקדימה</h3><button type="button" data-close aria-label="סגירה">×</button></div>
   <iframe id="previewFrame" title="תצוגה מקדימה" style="width:100%; height:65vh; border:0; background:#f1f5f9"></iframe>
@@ -446,6 +546,7 @@ document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('
   if (t === 'messages') { renderRecipients(); loadMessages(); }
   if (t === 'logins' && !loaded.logins) loadLogins(true);
   if (t === 'netfree') loadNetFree(true);
+  if (t === 'webhook') loadWebhook(true);
   if (t === 'settings' && !loaded.settings) loadSettings();
 }));
 
@@ -823,6 +924,188 @@ $('nfQuery').oninput = () => { clearTimeout(nfTimer); nfTimer = setTimeout(() =>
 $('nfRefresh').onclick = () => loadNetFree(true);
 $('nfMore').onclick = () => loadNetFree(false);
 
+// ===== Webhook רישום =====
+const WH_FIELD_NAMES = { first: 'שם פרטי', last: 'שם משפחה', zeout: 'ת"ז', phone1: 'טלפון 1', phone2: 'טלפון 2', group: 'קבוצה / סטטוס' };
+const WH_MSG_NAMES = { ok: 'נרשם בהצלחה', exists: 'כבר רשום', error: 'שגיאה מנדרים', missing: 'חסרים פרטים', disabled: 'ה-Webhook כבוי', config: 'חסרות הגדרות נדרים', comm: 'תקלת תקשורת', bad_token: 'קוד אבטחה שגוי' };
+const WH_TAG = { ok: 'ok', exists: 'auth', error: 'off', comm: 'off', config: 'off', missing: 'write', disabled: 'cleanup', bad_token: 'admin' };
+const WH_FAILED = ['error', 'comm', 'config'];
+let wh = null, whOffset = 0, whRowsById = {}, whSeen = 0, whTimer;
+try { whSeen = Number(localStorage.getItem('ms_wh_seen')) || 0; } catch (e) { /* ignore */ }
+
+function whFillForm(c) {
+  $('whOn').checked = c.enabled; $('whToken').value = c.token || ''; $('whNotify').checked = c.notify_errors;
+  $('whFields').innerHTML = Object.entries(WH_FIELD_NAMES).map(([k, n]) => `<div><label class="f">${n}</label><input class="ltr wh-field" data-k="${k}" value="${esc(c.fields[k])}"></div>`).join('');
+  $('whSkip').value = c.skip_value || ''; $('whReqZeout').checked = c.require_zeout; $('whReqName').checked = c.require_name; $('whGroup').checked = c.send_group;
+  $('whComment').value = c.comment || '';
+  $('whMsgs').innerHTML = Object.entries(WH_MSG_NAMES).map(([k, n]) => `<div><label class="f">${n}</label><input class="wh-msg" data-k="${k}" value="${esc(c.messages[k])}"></div>`).join('');
+}
+function whReadForm() {
+  const fields = {}; document.querySelectorAll('.wh-field').forEach((i) => { fields[i.dataset.k] = i.value.trim(); });
+  const messages = {}; document.querySelectorAll('.wh-msg').forEach((i) => { messages[i.dataset.k] = i.value.trim(); });
+  return { enabled: $('whOn').checked, token: $('whToken').value.trim(), notify_errors: $('whNotify').checked, fields, skip_value: $('whSkip').value.trim(),
+    require_zeout: $('whReqZeout').checked, require_name: $('whReqName').checked, send_group: $('whGroup').checked, comment: $('whComment').value.trim(), messages };
+}
+function whFullUrl() { return wh.url + (wh.config.token ? '?token=' + encodeURIComponent(wh.config.token) : ''); }
+function whHeader() {
+  const c = wh.config;
+  $('whQuickOn').checked = c.enabled;
+  $('whQuickLbl').textContent = c.enabled ? 'פעיל' : 'כבוי';
+  $('whQuickLbl').style.color = c.enabled ? 'var(--ok)' : 'var(--danger)';
+  $('whUrl').value = whFullUrl();
+  $('whUrlHint').innerHTML = c.token ? '<i class="fa fa-lock"></i> הכתובת כוללת את קוד האבטחה – יש להעתיק אותה בשלמותה' : 'בלי קוד אבטחה. אפשר להגדיר קוד בהגדרות למטה';
+  const warn = [];
+  if (!wh.nedarim_ready) warn.push('מספר המוסד או מפתח ה-API של נדרים לא הוגדרו (בלשונית הגדרות) – רישומים ייכשלו');
+  if (!c.enabled) warn.push('ה-Webhook כבוי כרגע – מתקשרים שומעים "' + esc(c.messages.disabled) + '" ושום דבר לא נרשם');
+  if (wh.summary.pending) warn.push(`<b>${wh.summary.pending}</b> רישומים נכשלו ועוד לא נשלחו מחדש בהצלחה – <a href="#" id="whShowFailed">להצגה</a>`);
+  $('whWarn').innerHTML = warn.map((w) => `<div style="background:#fff4d6; color:var(--warn); border-radius:8px; padding:8px 12px; margin-bottom:10px; font-size:.9rem"><i class="fa fa-exclamation-triangle"></i> ${w}</div>`).join('');
+  const sf = $('whShowFailed'); if (sf) sf.onclick = (e) => { e.preventDefault(); $('whFResult').value = 'failed'; loadWebhook(true); };
+  $('whMailHint').textContent = wh.mail_ready ? 'נשלח לכל המנהלים שיש להם מייל' : 'שליחת מיילים עוד לא הוגדרה (מפתח Resend בהגדרות)';
+  const s = wh.summary;
+  const box = (n, label, bg) => `<div style="flex:1; min-width:110px; padding:10px 14px; border:1px solid var(--border); border-radius:10px; background:${bg}"><div style="font-size:1.5rem; font-weight:700">${n || 0}</div><div class="details">${label}</div></div>`;
+  $('whSummary').innerHTML = box(s.day, 'ב-24 השעות האחרונות', '#f8f9fb') + box(s.week, 'בשבוע האחרון', '#f8f9fb') + box(s.ok, 'נרשמו בהצלחה', '#e6f4ea')
+    + box(s.exist, 'כבר היו רשומים', '#e6f0ff') + box(s.pending, 'נכשלו וממתינים', s.pending ? '#fde7e7' : '#f8f9fb') + box(s.total, 'סך הכול קריאות', '#f8f9fb')
+    + `<div class="details" style="width:100%">${s.last ? 'הקריאה האחרונה: ' + esc(s.last) : 'עוד לא התקבלו קריאות'}</div>`;
+}
+function whMarkSeen(last) {
+  if (last > whSeen) { whSeen = last; try { localStorage.setItem('ms_wh_seen', String(last)); } catch (e) { /* ignore */ } }
+  $('whBadge').style.display = 'none';
+}
+async function whCheck() {
+  try {
+    const r = await api('GET', 'admin/webhook/count?since=' + whSeen);
+    if (!$('tab-webhook').classList.contains('hidden')) { if (r.count) loadWebhook(true); return; }
+    $('whBadge').textContent = r.count > 99 ? '99+' : String(r.count);
+    $('whBadge').style.display = r.count ? '' : 'none';
+  } catch (e) { /* ignore */ }
+}
+function whRow(x) {
+  const name = `${x.first_name || ''} ${x.last_name || ''}`.trim();
+  const failed = WH_FAILED.includes(x.result);
+  return `<tr>
+    <td class="nowrap">${esc(x.created_at)}${x.method === 'RETRY' ? `<div class="details"><i class="fa fa-repeat"></i> שליחה מחדש${x.by_name ? ' ע"י ' + esc(x.by_name) : ''}</div>` : ''}</td>
+    <td>${name ? esc(name) : '<span class="details">-</span>'}</td>
+    <td class="ltr nowrap">${esc(x.zeout || '')}</td>
+    <td class="ltr nowrap">${esc(x.phone1 || '')}${x.phone2 ? '<br>' + esc(x.phone2) : ''}</td>
+    <td>${x.group_name ? esc(x.group_name) : esc(x.group_code || '')}</td>
+    <td><span class="tag ${WH_TAG[x.result] || ''}">${esc(x.result_name)}</span>${failed && x.fixed ? '<div><span class="tag ok"><i class="fa fa-check"></i> נשלח מחדש</span></div>' : ''}</td>
+    <td class="details">${esc(x.nedarim_message || '')}</td>
+    <td><div class="actions">
+      <button type="button" class="secondary small" data-whview="${x.id}">פרטים</button>
+      ${(failed || x.result === 'disabled' || x.result === 'bad_token') && !x.fixed ? `<button type="button" class="small" data-whretry="${x.id}"><i class="fa fa-repeat"></i> שליחה שוב</button>` : ''}
+    </div></td></tr>`;
+}
+async function loadWebhook(reset) {
+  if (reset) { whOffset = 0; whRowsById = {}; }
+  const p = new URLSearchParams({ limit: 50, offset: whOffset });
+  if ($('whFResult').value) p.set('result', $('whFResult').value);
+  if ($('whFFrom').value) p.set('from', $('whFFrom').value);
+  if ($('whFTo').value) p.set('to', $('whFTo').value);
+  if ($('whFQuery').value.trim()) p.set('q', $('whFQuery').value.trim());
+  let r;
+  try { r = await api('GET', 'admin/webhook?' + p); } catch (err) { $('whRows').innerHTML = `<tr><td colspan="8" class="empty">${esc(err.message)}</td></tr>`; return; }
+  const first = !wh;
+  wh = r;
+  if (first || reset) {
+    if (first) {
+      whFillForm(r.config);
+      const sel = $('whFResult');
+      Object.entries(r.results).forEach(([k, n]) => sel.insertAdjacentHTML('beforeend', `<option value="${k}">${esc(n)}</option>`));
+    }
+    whHeader();
+    $('whRows').innerHTML = '';
+    if (r.rows.length) whMarkSeen(Math.max(...r.rows.map((x) => x.id)));
+  }
+  r.rows.forEach((x) => { whRowsById[x.id] = x; });
+  whOffset += r.rows.length;
+  $('whRows').insertAdjacentHTML('beforeend', r.rows.map(whRow).join(''));
+  if (!whOffset) $('whRows').innerHTML = '<tr><td colspan="8" class="empty">אין קריאות להצגה</td></tr>';
+  $('whMore').classList.toggle('hidden', !r.more);
+}
+const whKv = (obj) => `<table style="font-size:.85rem">${Object.entries(obj || {}).map(([k, v]) => `<tr><td class="ltr" style="width:35%; color:var(--muted)">${esc(k)}</td><td style="word-break:break-word">${esc(v)}</td></tr>`).join('') || '<tr><td class="empty">-</td></tr>'}</table>`;
+function whView(id) {
+  const x = whRowsById[id]; if (!x) return;
+  $('whDlgTitle').textContent = `רישום #${x.id} · ${x.created_at}`;
+  $('whDlgBody').innerHTML = `
+    <p><span class="tag ${WH_TAG[x.result] || ''}">${esc(x.result_name)}</span> ${x.duration_ms ? `<span class="details">${x.duration_ms} מ"ש</span>` : ''} ${x.retried_from ? `<span class="details">שליחה מחדש של #${x.retried_from}${x.by_name ? ' ע"י ' + esc(x.by_name) : ''}</span>` : ''}</p>
+    ${x.nedarim_message ? `<p><b>תשובה / פירוט:</b> ${esc(x.nedarim_message)}</p>` : ''}
+    <p><b>הושמע למתקשר:</b> ${esc(x.spoken || '')}</p>
+    <h4 style="margin:14px 0 6px">מה נשלח לנדרים</h4>${x.sent ? whKv(x.sent) : '<p class="details">לא נשלח לנדרים</p>'}
+    <h4 style="margin:14px 0 6px">הפרמטרים שהגיעו מימות</h4>${whKv(x.params)}
+    <p class="details" style="margin-top:10px">IP: <span class="ltr">${esc(x.ip || '-')}</span> · ${esc(x.method || '')}</p>`;
+  const canRetry = !x.fixed && !['ok', 'exists', 'missing'].includes(x.result);
+  $('whDlgFoot').innerHTML = (canRetry ? `<button type="button" data-whretry="${x.id}"><i class="fa fa-repeat"></i> שליחה שוב לנדרים</button>` : '') + '<button type="button" class="secondary" data-close-dlg>סגירה</button>';
+  $('whDlg').showModal();
+}
+async function whRetry(id, btn) {
+  const x = whRowsById[id];
+  const name = x ? `${x.first_name || ''} ${x.last_name || ''}`.trim() : '';
+  if (!confirm(`לשלוח שוב את הרישום של ${name || 'הלקוח'} ${x && x.zeout ? '(' + x.zeout + ') ' : ''}לנדרים פלוס?`)) return;
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i>'; }
+  try {
+    const r = await api('POST', `admin/webhook/${id}/retry`);
+    alert((r.result === 'ok' ? '✔ ' : r.result === 'exists' ? 'ℹ ' : '✖ ') + r.result_name + (r.message ? '\n' + r.message : ''));
+    if ($('whDlg').open) $('whDlg').close();
+    loadWebhook(true);
+  } catch (err) { alert(err.message); if (btn) { btn.disabled = false; btn.textContent = 'שליחה שוב'; } }
+}
+document.addEventListener('click', (e) => {
+  const v = e.target.closest('[data-whview]'); if (v) return whView(Number(v.dataset.whview));
+  const rt = e.target.closest('[data-whretry]'); if (rt) return whRetry(Number(rt.dataset.whretry), rt);
+  if (e.target.closest('[data-close-dlg]')) e.target.closest('dialog').close();
+});
+async function whSaveConfig(config, msgOk) {
+  const r = await api('PUT', 'admin/webhook/config', { config });
+  wh.config = r.config; whFillForm(r.config); whHeader();
+  flash('whMsg', r.changed ? msgOk : 'לא היו שינויים');
+}
+$('whForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('whSave').disabled = true;
+  const tokenChanged = wh && whReadForm().token !== wh.config.token;
+  try {
+    await whSaveConfig(whReadForm(), 'ההגדרות נשמרו');
+    if (tokenChanged) alert('קוד האבטחה השתנה. יש לעדכן בשלוחה בימות את הכתובת החדשה:\n\n' + whFullUrl());
+  } catch (err) { flash('whMsg', err.message, true); }
+  $('whSave').disabled = false;
+});
+$('whQuickOn').onchange = async () => {
+  const on = $('whQuickOn').checked;
+  if (!on && !confirm('לכבות את ה-Webhook? רישומים מהטלפון לא ייקלטו עד שיופעל שוב.')) { $('whQuickOn').checked = true; return; }
+  try { await whSaveConfig({ ...wh.config, enabled: on }, on ? 'ה-Webhook הופעל' : 'ה-Webhook כובה'); }
+  catch (err) { alert(err.message); $('whQuickOn').checked = !on; }
+};
+$('whDefaults').onclick = () => { if (wh && confirm('למלא את הטופס בערכי ברירת המחדל? (קוד האבטחה ומצב ההפעלה לא ישתנו. השינוי יישמר רק אחרי "שמירת ההגדרות")')) whFillForm({ ...wh.defaults, enabled: $('whOn').checked, token: $('whToken').value.trim(), notify_errors: $('whNotify').checked }); };
+$('whGen').onclick = () => { const a = new Uint8Array(12); crypto.getRandomValues(a); $('whToken').value = [...a].map((b) => b.toString(36).padStart(2, '0')).join('').slice(0, 20); };
+$('whCopy').onclick = async () => { try { await navigator.clipboard.writeText($('whUrl').value); flash('whMsg', ''); $('whCopy').innerHTML = '<i class="fa fa-check"></i> הועתק'; setTimeout(() => { $('whCopy').innerHTML = '<i class="fa fa-copy"></i> העתקה'; }, 2000); } catch (e) { $('whUrl').select(); } };
+$('whTestBtn').onclick = () => {
+  const c = whReadForm();
+  $('whDlgTitle').textContent = 'בדיקה בלי שליחה';
+  $('whDlgBody').innerHTML = `<p class="sub">ממלאים פרטים כאילו הגיעו מהשלוחה, ורואים מה היה נשלח לנדרים ומה היה מושמע. <b>שום דבר לא נשלח ולא נשמר.</b> הבדיקה לפי ההגדרות שבטופס (גם אם עוד לא נשמרו)</p>
+    <div class="grid">${Object.entries(WH_FIELD_NAMES).map(([k, n]) => `<div><label class="f">${n} <span class="ltr">(${esc(c.fields[k])})</span></label><input class="wh-t" data-p="${esc(c.fields[k])}" value="${{ first: 'ישראל', last: 'ישראלי', zeout: '000000018', phone1: '0500000000', phone2: esc(c.skip_value || ''), group: '3' }[k]}"></div>`).join('')}</div>
+    <div id="whTestOut" style="margin-top:14px"></div>`;
+  $('whDlgFoot').innerHTML = '<button type="button" id="whRunTest"><i class="fa fa-play"></i> הרצת בדיקה</button><button type="button" class="secondary" data-close-dlg>סגירה</button>';
+  $('whDlg').showModal();
+  $('whRunTest').onclick = async () => {
+    const params = { Date: new Date().toLocaleDateString('he-IL'), Time: new Date().toLocaleTimeString('he-IL'), Folder: 'בדיקה', Booking: 'test' };
+    document.querySelectorAll('.wh-t').forEach((i) => { params[i.dataset.p] = i.value; });
+    if (c.token) params.token = c.token;
+    try {
+      const r = await api('POST', 'admin/webhook/test', { config: c, params });
+      $('whTestOut').innerHTML = `<p><span class="tag ${WH_TAG[r.result] || ''}">${r.result === 'ok' ? 'תקין – היה נשלח לנדרים' : esc(r.result_name)}</span></p>
+        <p><b>היה מושמע:</b> ${esc(r.spoken)}${r.result === 'ok' ? ' <span class="details">(אם נדרים מאשרים)</span>' : ''}</p>
+        ${r.query ? '<h4 style="margin:10px 0 6px">היה נשלח לנדרים</h4>' + whKv(r.query) : ''}`;
+    } catch (err) { $('whTestOut').innerHTML = `<p class="msg err">${esc(err.message)}</p>`; }
+  };
+};
+$('whClear').onclick = async () => {
+  const d = $('whClearDays').value;
+  if (!confirm(d === '0' ? 'למחוק את כל ההיסטוריה של ה-Webhook? אי אפשר לשחזר.' : `למחוק את כל הקריאות הישנות מ-${$('whClearDays').selectedOptions[0].text}? אי אפשר לשחזר.`)) return;
+  try { const r = await api('DELETE', 'admin/webhook/log?older_than_days=' + d); alert(`נמחקו ${r.deleted} קריאות`); loadWebhook(true); } catch (err) { alert(err.message); }
+};
+$('whFResult').onchange = $('whFFrom').onchange = $('whFTo').onchange = () => loadWebhook(true);
+$('whFQuery').oninput = () => { clearTimeout(whTimer); whTimer = setTimeout(() => loadWebhook(true), 350); };
+$('whRefresh').onclick = () => loadWebhook(true);
+$('whMore').onclick = () => loadWebhook(false);
+
 // ===== הגדרות =====
 function secretState(id, set, hint) {
   const el = $(id); el.className = 'secret-state ' + (set ? 'set' : 'unset');
@@ -910,6 +1193,7 @@ $('previewBtn').onclick = async () => {
     $('who').textContent = 'מחובר: ' + me.name;
     $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
     await loadUsers();
+    whCheck(); setInterval(whCheck, 60000); // רישומים שנכשלו – מספר על הלשונית
     nfCheck(); setInterval(nfCheck, 30000); // חסימות חדשות – מספר על הלשונית
   } catch (err) {
     if (err.status !== 401) gate(err.message, true);

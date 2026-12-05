@@ -65,6 +65,7 @@ const FIELDS = {
   announcement_text: [300, false],
   yemot_paths: [20000, false],
   client_statuses: [2000, false],
+  webhook_config: [8000, false],
 };
 
 const DEFAULTS = {
@@ -120,7 +121,7 @@ const LABELS = {
   google_enabled: 'כניסה עם Google', google_client_id: 'Google Client ID', resend_api_key: 'מפתח Resend',
   mail_from: 'שולח המייל', site_url: 'כתובת האתר', welcome_subject: 'נושא מייל הפתיחה', welcome_title: 'כותרת מייל הפתיחה',
   welcome_body: 'גוף מייל הפתיחה', welcome_button: 'כפתור מייל הפתיחה', welcome_note: 'הערת מייל הפתיחה',
-  announcement_enabled: 'הצגת ההודעה', announcement_text: 'טקסט ההודעה', yemot_paths: 'כתובות במערכת ימות', client_statuses: 'סטטוסים של לקוחות',
+  announcement_enabled: 'הצגת ההודעה', announcement_text: 'טקסט ההודעה', yemot_paths: 'כתובות במערכת ימות', client_statuses: 'סטטוסים של לקוחות', webhook_config: 'הגדרות Webhook',
 };
 
 // מחזיר רק את מה שבאמת השתנה – לתיעוד ביומן הפעולות
@@ -135,6 +136,7 @@ export async function updateSettings(env, body) {
     let v = k === 'google_enabled' || k === 'announcement_enabled' ? (body[k] ? '1' : '0') : String(body[k] ?? '').slice(0, max);
     if (k === 'yemot_paths') v = JSON.stringify(validatePaths(body[k]));
     if (k === 'client_statuses') v = JSON.stringify(validateStatuses(body[k]));
+    if (k === 'webhook_config') v = JSON.stringify(body[k] && typeof body[k] === 'object' ? body[k] : {});
     if (k !== 'welcome_body' && k !== 'welcome_note') v = v.trim();
     if (secret && !v) continue;
     if (k === 'resend_api_key' && !/^re_[\w-]{10,}$/.test(v)) throw badRequest('מפתח Resend אמור להתחיל ב-re_');

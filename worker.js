@@ -89,7 +89,7 @@ const ROUTES = {
 };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
     const redirect = (to) => Response.redirect(url.origin + to, 301);
@@ -106,7 +106,7 @@ export default {
 
     // כרטיס נדרים – שלוחות ימות המשיח
     const NC = '/masechet/nedarim-card/';
-    if (path === NC + 'webhook')       return handleWebhook(request, env); // רישום לנדרים פלוס
+    if (path === NC + 'webhook')       return handleWebhook(request, env, ctx); // רישום לנדרים פלוס
     if (path === NC + 'personal-area') return handleDetails(request);      // אזור אישי לפי ת"ז
     if (path === NC + 'card-balance')  return handleBalance(request);      // יתרה לפי מספר כרטיס
 

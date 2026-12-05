@@ -263,6 +263,36 @@ const MIGRATIONS = [
       )`,
     ],
   },
+  {
+    // היסטוריית ה-Webhook של הרישום מהטלפון לנדרים פלוס
+    version: 11,
+    name: 'webhook_log',
+    sql: [
+      `CREATE TABLE IF NOT EXISTS ms_webhook_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        created_at TEXT NOT NULL,
+        ip TEXT,
+        method TEXT,
+        zeout TEXT,
+        first_name TEXT,
+        last_name TEXT,
+        phone1 TEXT,
+        phone2 TEXT,
+        group_code TEXT,
+        group_name TEXT,
+        result TEXT NOT NULL,
+        spoken TEXT,
+        nedarim_message TEXT,
+        params TEXT,
+        sent TEXT,
+        duration_ms INTEGER,
+        retried_from INTEGER,
+        by_name TEXT
+      )`,
+      `CREATE INDEX IF NOT EXISTS ms_webhook_log_created ON ms_webhook_log(created_at)`,
+      `CREATE INDEX IF NOT EXISTS ms_webhook_log_zeout ON ms_webhook_log(zeout)`,
+    ],
+  },
 ];
 
 let ready = null;
