@@ -215,7 +215,7 @@ function renderTable(dataArray) {
         
         tr.querySelector('.checkbox-col').addEventListener('click', e => e.stopPropagation());
         tr.querySelector('.td-status').addEventListener('click', e => {
-            if (typeof StatusManager === 'undefined' || document.documentElement.classList.contains('ms-no-clients_edit')) return;
+            if (typeof StatusManager === 'undefined' || (window.MsPermGuard && !MsPermGuard.has('clients_status'))) return;
             e.stopPropagation();
             StatusManager.openPicker(e.currentTarget, [row.zeout]);
         });

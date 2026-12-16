@@ -144,8 +144,6 @@ const LotteryManager = {
         .lot-dlg header { padding: 14px 18px; border-bottom: 1px solid #eef1f5; font-weight: 700; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: center; }
         .lot-dlg main { padding: 16px 18px; overflow: auto; }
         .lot-dlg footer { padding: 12px 18px; border-top: 1px solid #eef1f5; display: flex; gap: 8px; justify-content: flex-end; }
-        html.ms-no-exams_manage .lot-need-manage { display: none !important; }
-        html.ms-no-nedarim_charge .lot-need-charge { display: none !important; }
         `;
         document.head.appendChild(st);
     },

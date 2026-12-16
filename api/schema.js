@@ -327,6 +327,12 @@ const MIGRATIONS = [
       `CREATE INDEX IF NOT EXISTS ms_action_log_acc ON ms_action_log(account_id, id)`,
     ],
   },
+  {
+    // סגירת ההודעה על כניסה מוגבלת עד היציאה מהחשבון – נשמרת בחיבור עצמו
+    version: 13,
+    name: 'session_limited_dismissed',
+    sql: [`ALTER TABLE ms_sessions ADD COLUMN limited_dismissed INTEGER`],
+  },
 ];
 
 let ready = null;

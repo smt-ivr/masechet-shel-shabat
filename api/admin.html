@@ -529,6 +529,37 @@
           <div style="margin-top:10px"><label class="f" for="lnText">טקסט ההודעה</label><textarea id="lnText" maxlength="400" style="min-height:60px"></textarea></div>
           <div class="hint">{דרך} = איך נכנס עכשיו (למשל כתובת IP), {דרך מלאה} = איך אפשר להיכנס עם כל ההרשאות (למשל סיסמה).
             ההודעה מופיעה רק למשתמש שהגדרתם לו הרשאות שונות לכל דרך כניסה, ורק כשיש לו דרך כניסה אחרת עם יותר הרשאות</div>
+          <div class="grid" style="margin-top:10px">
+            <div class="full"><label class="check"><input type="checkbox" id="lnBtnOn"> להציג בהודעה כפתור התחברות</label></div>
+            <div class="full"><label class="f" for="lnBtn">טקסט הכפתור</label><input id="lnBtn" maxlength="80"><div class="hint">אפשר להשתמש ב-{דרך} {דרך מלאה}</div></div>
+            <div><label class="f" for="lnDismiss">לחיצה על X (סגירת ההודעה)</label>
+              <select id="lnDismiss">
+                <option value="reload">נסגרת עד רענון הדף</option>
+                <option value="tab">נסגרת עד סגירת הלשונית בדפדפן</option>
+                <option value="login">נסגרת עד יציאה וכניסה מחדש לחשבון</option>
+                <option value="never">אי אפשר לסגור (בלי X)</option>
+              </select></div>
+            <div><label class="f" for="lnSites">באיזה אתר להציג</label>
+              <select id="lnSites">
+                <option value="both">באתר החדש ובאתר הישן</option>
+                <option value="new">רק באתר החדש</option>
+                <option value="old">רק באתר הישן</option>
+              </select></div>
+          </div>
+          <div class="hint">שינוי טקסט ההודעה מציג אותה שוב גם למי שסגר אותה עד סגירת הלשונית</div>
+        </fieldset>
+
+        <fieldset>
+          <legend><i class="fa fa-ban"></i> כפתורים ללא הרשאה</legend>
+          <div class="grid">
+            <div><label class="f" for="npMode">כפתור שאין למשתמש הרשאה אליו</label>
+              <select id="npMode">
+                <option value="disable">מוצג מושבת עם מנעול, ולחיצה מציגה הודעה</option>
+                <option value="hide">מוסתר</option>
+              </select></div>
+            <div><label class="f" for="npText">ההודעה בלחיצה</label><input id="npText" maxlength="300"><div class="hint">{פעולה} = שם הפעולה, למשל "סגירת מבחן"</div></div>
+          </div>
+          <div class="hint">בכל מקרה השרת חוסם פעולה בלי הרשאה, וחסימה כזו מוצגת למשתמש כהודעה – גם באתר הישן</div>
         </fieldset>
 
         <fieldset>
@@ -1459,6 +1490,9 @@ function fillSettings(s) {
   $('sGoogleOn').checked = !!s.google_enabled; $('sGoogleId').value = s.google_client_id || '';
   $('aOn').checked = !!s.announcement_enabled; $('aText').value = s.announcement_text || '';
   $('lnOn').checked = !!s.limited_notice_enabled; $('lnText').value = s.limited_notice_text || '';
+  $('lnBtnOn').checked = !!s.limited_notice_button_on; $('lnBtn').value = s.limited_notice_button || '';
+  $('lnDismiss').value = s.limited_notice_dismiss || 'tab'; $('lnSites').value = s.limited_notice_sites || 'both';
+  $('npMode').value = s.no_perm_mode || 'disable'; $('npText').value = s.no_perm_text || '';
   let paths = {}; try { paths = JSON.parse(s.yemot_paths || '{}'); } catch { paths = {}; }
   fillPaths(s.yemot_path_fields, Array.isArray(paths) ? {} : paths);
   let sts = []; try { sts = JSON.parse(s.client_statuses || '[]'); } catch { sts = []; }
@@ -1480,6 +1514,9 @@ $('settingsForm').addEventListener('submit', async (e) => {
       google_enabled: $('sGoogleOn').checked, google_client_id: $('sGoogleId').value,
       announcement_enabled: $('aOn').checked, announcement_text: $('aText').value,
       limited_notice_enabled: $('lnOn').checked, limited_notice_text: $('lnText').value,
+      limited_notice_button_on: $('lnBtnOn').checked, limited_notice_button: $('lnBtn').value,
+      limited_notice_dismiss: $('lnDismiss').value, limited_notice_sites: $('lnSites').value,
+      no_perm_mode: $('npMode').value, no_perm_text: $('npText').value,
       yemot_paths: readPaths(), client_statuses: readStatuses(),
       resend_api_key: $('sResend').value, mail_from: $('sFrom').value, site_url: $('sSite').value, ...welcomeFields(),
     };

@@ -23,6 +23,7 @@ import v2ClientCard from './v2/client-card.js';
 import v2Session from './v2/session.js';
 import v2MessagesUi from './v2/messages-ui.js';
 import v2NetFreeWatch from './v2/netfree-watch.js';
+import v2PermGuard from './v2/perm-guard.js';
 import v2StatusManager from './v2/status-manager.js';
 import v2QuestionsViewer from './v2/questions-viewer.js';
 import v2LoginCss from './v2/login.css';
@@ -75,6 +76,7 @@ const ROUTES = {
   '/masechet/session.js':           [v2Session,          JS],
   '/masechet/messages-ui.js':       [v2MessagesUi,       JS],
   '/masechet/netfree-watch.js':     [v2NetFreeWatch,     JS],
+  '/masechet/perm-guard.js':        [v2PermGuard,        JS],
   '/masechet/status-manager.js':    [v2StatusManager,    JS],
   '/masechet/questions-viewer.js':  [v2QuestionsViewer,  JS],
   '/masechet/login.css':            [v2LoginCss,         CSS],
@@ -136,9 +138,9 @@ export default {
         .replace(/const DEFAULT_BROWSE_PATH = '[^']*';/, `const DEFAULT_BROWSE_PATH = ${q(p.archive_folder)};`)
         .replace(/const DEFAULT_POINTS_REPORT_PATH = '[^']*';/, `const DEFAULT_POINTS_REPORT_PATH = ${q(p.points_report)};`)
         // זיהוי חסימות נטפרי – ראשון בדף
-        .replace(/<head[^>]*>/i, (h) => `${h}<script src="/masechet/netfree-watch.js"></script>`)
+        .replace(/<head[^>]*>/i, (h) => `${h}<script src="/masechet/netfree-watch.js"></script><script src="/masechet/perm-guard.js"></script>`)
         // הודעות מהמנהל גם באתר הישן (כפתור צף)
-        .replace(/<\/body>/i, '<script src="/masechet/messages-ui.js"></script><script>MsMessages.init({ site: "old", floating: true });</script></body>');
+        .replace(/<\/body>/i, '<script src="/masechet/messages-ui.js"></script><script>MsMessages.init({ site: "old", floating: true });</script><script>MsPermGuard.init({ site: "old" });</script></body>');
       return new Response(html, { status: 200, headers: { 'Content-Type': HTML, 'Cache-Control': 'no-store' } });
     }
     if (hit) {

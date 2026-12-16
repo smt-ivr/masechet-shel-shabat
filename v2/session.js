@@ -139,6 +139,7 @@ const MsSession = (() => {
         if (loginAgainShown) return;
         loginAgainShown = true;
         clearSession();
+        user = null; // הכניסה הבאה תטען את האתר מחדש
         const flicker = $('noFlickerStyle');
         if (flicker) flicker.remove();
         document.documentElement.classList.add('ms-auth-pending');
@@ -165,7 +166,7 @@ const MsSession = (() => {
         if (flicker) flicker.remove();
         overlay.style.display = '';
         document.body.classList.add('ms-locked');
-        $('authMessage').innerHTML = `<i class="fa fa-lock"></i>מחוברים לפי כתובת IP כ"${user.name}". הזינו סיסמה כדי להתחבר בסיסמה`;
+        $('authMessage').innerHTML = `<i class="fa fa-lock"></i>מחוברים${{ ip: ' לפי כתובת IP', google: ' עם Google', password: ' בסיסמה' }[user.method] || ''} כ"${String(user.name || '').replace(/[<>&"]/g, '')}". התחברו מחדש כדי לקבל את כל ההרשאות`;
         $('loginError').classList.add('hidden');
         $('lgCancel').classList.remove('hidden');
         resetButton();
@@ -184,10 +185,12 @@ const MsSession = (() => {
     let done = false;
 
     async function finish(u) {
+        const prev = user;
         user = u;
         saveSession(u);
         applyPermissions();
-        if (reloadAfterLogin) return location.reload();
+        // טוענים מחדש רק כשהכניסה באמת התחלפה (ולא כשבדיקת הרקע מחזירה את אותה כניסה)
+        if (reloadAfterLogin && (!prev || prev.id !== u.id || prev.method !== u.method)) return location.reload();
         if (done) { renderTopBar(); return; }
         done = true;
         renderTopBar();
@@ -198,7 +201,15 @@ const MsSession = (() => {
         loadAnnouncement();
         // הודעות מהמנהל (messages-ui.js): המספר שלא נקראו על "אזור אישי"
         if (window.MsMessages) MsMessages.init({ site: 'new', badge: $('msMsgBadge') });
+        // הגיעו מהאתר הישן בלחיצה על "התחברות עם..." – פותחים את מסך הכניסה
+        if (location.hash === '#ms-login') {
+            history.replaceState(null, '', location.pathname + location.search);
+            openPasswordLogin();
+        }
     }
+
+    // התחברות בדרך אחרת (מההודעה על כניסה מוגבלת) – מסך הכניסה מעל האתר, עם אפשרות ביטול
+    window.msOpenBetterLogin = function () { if (user) openPasswordLogin(); };
 
     async function loadPaths() {
         try {

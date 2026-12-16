@@ -37,8 +37,6 @@ const StatusManager = {
             .ms-status-pop .ttl { font-size: .78rem; color: var(--text-muted, #6c757d); padding: 4px 10px 6px; border-bottom: 1px solid #eee; margin-bottom: 4px; }
             #msBulkBar { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 1500; background: #1e3a8a; color: #fff; border-radius: 12px; padding: 10px 16px; display: none; align-items: center; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); font-size: .95rem; }
             #msBulkBar .btn { padding: 5px 12px; font-size: .88rem; }
-            html.ms-no-clients_edit #msBulkBar { display: none !important; }
-            html.ms-no-clients_edit .ms-status-badge { cursor: default !important; }
         `;
         document.head.appendChild(st);
     },

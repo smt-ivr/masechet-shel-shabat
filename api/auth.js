@@ -11,7 +11,7 @@
 import { ApiError, unauthorized, forbidden, badRequest, readJson, str, clientIp, israelNow, json } from './http.js';
 import { getConfig, fillTemplate } from './settings.js';
 import { logAction } from './audit.js';
-import { permissionsOf, requirePermission, clientPermissions, METHODS } from './permissions.js';
+import { permissionsOf, requirePermission, clientPermissions, METHODS, PERMISSIONS } from './permissions.js';
 
 const SESSION_DAYS = 30;
 const MAX_FAILS = 8; // ניסיונות כושלים מאותה כתובת ברבע שעה
@@ -89,15 +89,33 @@ export async function limitedNotice(env, a, method) {
     return other.length > mine.size && [...mine].every((p) => other.includes(p));
   });
   if (!better.length) return null;
-  const names = better.map((m) => METHODS[m]);
+  const vars = { 'דרך': METHODS[method], 'דרך מלאה': better.map((m) => METHODS[m]).join(' או ') };
   return {
-    text: fillTemplate(cfg.limited_notice_text, { 'דרך': METHODS[method], 'דרך מלאה': names.join(' או ') }),
+    text: fillTemplate(cfg.limited_notice_text, vars),
     better,
+    // ההרשאות שיתקבלו בכניסה בדרך אחרת – כדי לומר "כדי לקבל הרשאה זו התחברו עם..."
+    gain: [...new Set(better.flatMap((m) => permissionsOf(a, m)))].filter((p) => !mine.has(p)),
+    button: cfg.limited_notice_button_on ? fillTemplate(cfg.limited_notice_button, vars) : '',
+    dismiss: cfg.limited_notice_dismiss,           // reload / tab / login / never
+    dismissed: cfg.limited_notice_dismiss === 'login' && !!a.s_limited_dismissed,
+    sites: cfg.limited_notice_sites,               // both / new / old
   };
 }
 
+// איך מציגים באתר כפתורים שאין למשתמש הרשאה אליהם
+async function uiSettings(env) {
+  const cfg = await getConfig(env);
+  return { no_perm_mode: cfg.no_perm_mode, no_perm_text: cfg.no_perm_text, perm_names: PERMISSIONS };
+}
+
 export async function publicAccountFull(env, a, method = a.s_method || null) {
-  return { ...publicAccount(a, method), limited: await limitedNotice(env, a, method) };
+  return { ...publicAccount(a, method), limited: await limitedNotice(env, a, method), ui: await uiSettings(env) };
+}
+
+// "סגירה עד היציאה מהחשבון" – נשמר בחיבור הנוכחי
+export async function dismissLimited(env, ctx) {
+  await env.DB.prepare('UPDATE ms_sessions SET limited_dismissed = 1 WHERE token_hash = ?').bind(ctx.sessionHash).run();
+  return json({ dismissed: true });
 }
 
 async function loginLog(env, request, { success, method, username, accountId }) {
@@ -243,7 +261,7 @@ export async function authenticate(request, env) {
   const token = readCookie(request);
   if (!token) throw unauthorized();
   const row = await env.DB.prepare(
-    `SELECT a.*, s.expires_at AS s_expires, s.ip AS s_ip, s.method AS s_method FROM ms_sessions s JOIN ms_accounts a ON a.id = s.account_id
+    `SELECT a.*, s.expires_at AS s_expires, s.ip AS s_ip, s.method AS s_method, s.limited_dismissed AS s_limited_dismissed FROM ms_sessions s JOIN ms_accounts a ON a.id = s.account_id
      WHERE s.token_hash = ? AND a.active = 1`,
   ).bind(await sha256Hex(token)).first();
   if (!row || row.s_expires < new Date().toISOString()) throw unauthorized('פג תוקף הכניסה, יש להיכנס מחדש');

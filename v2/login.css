@@ -177,21 +177,10 @@ body.ms-locked { overflow: hidden; }
 .lg-cancel:hover { color: #2563eb; text-decoration: underline; }
 
 /* ============================================================
-   הרשאות – מה שאין למשתמש הרשאה אליו מוסתר (השרת חוסם ממילא)
+   הרשאות – תוכן הלשונית מוסתר כשאין צפייה; הכפתורים עצמם מוצגים מושבתים (perm-guard.js)
    ============================================================ */
-html.ms-no-exams_view .main-nav-btn[data-target="view-exams"],
 html.ms-no-exams_view #view-exams,
-html.ms-no-clients_view .main-nav-btn[data-target="view-clients"],
-html.ms-no-clients_view #view-clients,
-html.ms-no-exams_manage [onclick*="LotteryManager"],
-html.ms-no-exams_manage [onclick*="CloseExamManager"],
-html.ms-no-exams_manage #btnManageQuestions,
-html.ms-no-clients_edit #saveYemotBtn,
-html.ms-no-clients_edit #saveNedarimBtn,
-html.ms-no-nedarim_charge #openAddCardBtn,
-html.ms-no-nedarim_charge #openAddTlushBtn,
-html.ms-no-nedarim_charge [onclick*="prikTlush"],
-html.ms-no-old_site a[href="/masechet/old/"] { display: none !important; }
+html.ms-no-clients_view #view-clients { display: none !important; }
 
 /* מספר ההודעות שלא נקראו – על כפתור "אזור אישי" (לא משנה את מיקום הכפתורים) */
 #openSettingsBtn { position: relative; }

@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <script src="/masechet/netfree-watch.js"></script>
+    <script src="/masechet/perm-guard.js"></script>
 <!-- This site is hosted on Netlify. Anyone can build and deploy a site
      like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=24e0c58a-e665-44f6-ba79-713611abbc8a
      Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
@@ -126,36 +127,8 @@
                     el.appendChild(chip);
                 }
             }
-            // הודעה על כניסה מוגבלת (מוגדרת בניהול)
-            var bar = document.getElementById('msLimitedBar');
-            var closedKey = 'ms_limited_closed';
-            var closed = '';
-            try { closed = sessionStorage.getItem(closedKey) || ''; } catch (e) {}
-            if (u.limited && u.limited.text && closed !== u.limited.text) {
-                if (!bar) {
-                    bar = document.createElement('div');
-                    bar.id = 'msLimitedBar';
-                    bar.style.cssText = 'display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center; background:#fff4d6; color:#5c3d00; border-bottom:1px solid #f1d38a; padding:8px 16px; font-size:.92rem;';
-                    bar.innerHTML = '<i class="fa fa-lock"></i> <span data-t></span>'
-                        + '<button type="button" data-login class="btn btn-sm" style="background:#8a5a00; color:#fff; border:none; padding:4px 12px; border-radius:6px; font-size:.85rem;"></button>'
-                        + '<button type="button" data-close title="סגירה" style="background:none; border:none; color:#8a5a00; font-size:1.1rem; cursor:pointer;"><i class="fa fa-times"></i></button>';
-                    var header = document.querySelector('header');
-                    if (header && header.parentNode) header.parentNode.insertBefore(bar, header.nextSibling); else document.body.prepend(bar);
-                    bar.querySelector('[data-login]').onclick = function () { var b = document.getElementById('logoutBtn'); if (b) b.click(); };
-                    bar.querySelector('[data-close]').onclick = function () {
-                        try { sessionStorage.setItem(closedKey, bar.getAttribute('data-text') || ''); } catch (e) {}
-                        bar.style.display = 'none';
-                    };
-                }
-                bar.setAttribute('data-text', u.limited.text);
-                bar.querySelector('[data-t]').textContent = u.limited.text;
-                var names = { password: 'סיסמה', google: 'Google', ip: 'כתובת IP' };
-                var better = (u.limited.better || [])[0];
-                bar.querySelector('[data-login]').innerHTML = '<i class="fa fa-' + (better === 'google' ? 'google' : 'key') + '"></i> התחברות עם ' + (names[better] || 'כל ההרשאות');
-                bar.style.display = 'flex';
-            } else if (bar) {
-                bar.style.display = 'none';
-            }
+            // הודעה על כניסה מוגבלת וכפתורים ללא הרשאה – perm-guard.js
+            if (window.MsPermGuard) MsPermGuard.setUser(u);
             var admin = document.getElementById('adminPanelBtn');
             if (admin) admin.style.display = u.is_admin ? '' : 'none';
             var out = document.getElementById('logoutBtn');
