@@ -524,6 +524,14 @@
         </fieldset>
 
         <fieldset>
+          <legend><i class="fa fa-lock"></i> הודעה על כניסה מוגבלת</legend>
+          <label class="check"><input type="checkbox" id="lnOn"> להציג למשתמש הודעה כשהוא נכנס בדרך שנותנת פחות הרשאות</label>
+          <div style="margin-top:10px"><label class="f" for="lnText">טקסט ההודעה</label><textarea id="lnText" maxlength="400" style="min-height:60px"></textarea></div>
+          <div class="hint">{דרך} = איך נכנס עכשיו (למשל כתובת IP), {דרך מלאה} = איך אפשר להיכנס עם כל ההרשאות (למשל סיסמה).
+            ההודעה מופיעה רק למשתמש שהגדרתם לו הרשאות שונות לכל דרך כניסה, ורק כשיש לו דרך כניסה אחרת עם יותר הרשאות</div>
+        </fieldset>
+
+        <fieldset>
           <legend><i class="fa fa-paper-plane"></i> מייל פתיחה</legend>
           <div class="grid">
             <div class="full"><label class="f" for="wSubject">נושא</label><input id="wSubject"></div>
@@ -733,7 +741,7 @@ function renderUsers() {
       <div class="row"><span class="lbl">הרשאות:</span>${permSummary(base)}</div>
       ${overrides}
       <div class="foot">
-        <span class="details"><i class="fa fa-clock-o"></i> ${esc(a.last_used_at || 'עוד לא נכנס')}</span>
+        <span class="details"><i class="fa fa-clock-o"></i> ${a.last_login ? `${esc(a.last_login.created_at)} ${methodTag(a.last_login.method)}` : esc(a.last_used_at || 'עוד לא נכנס')}</span>
         <div class="actions">
           <button class="secondary small icon" data-welcome="${a.id}" title="שליחת מייל פתיחה"><i class="fa fa-paper-plane"></i></button>
           <button class="secondary small icon" data-log="${a.id}" title="הפעולות של המשתמש"><i class="fa fa-history"></i></button>
@@ -1450,6 +1458,7 @@ function fillSettings(s) {
   $('sNedKey').value = ''; secretState('sNedKeyState', s.nedarim_api_password_set, s.nedarim_api_password_hint);
   $('sGoogleOn').checked = !!s.google_enabled; $('sGoogleId').value = s.google_client_id || '';
   $('aOn').checked = !!s.announcement_enabled; $('aText').value = s.announcement_text || '';
+  $('lnOn').checked = !!s.limited_notice_enabled; $('lnText').value = s.limited_notice_text || '';
   let paths = {}; try { paths = JSON.parse(s.yemot_paths || '{}'); } catch { paths = {}; }
   fillPaths(s.yemot_path_fields, Array.isArray(paths) ? {} : paths);
   let sts = []; try { sts = JSON.parse(s.client_statuses || '[]'); } catch { sts = []; }
@@ -1470,6 +1479,7 @@ $('settingsForm').addEventListener('submit', async (e) => {
       yemot_token: $('sYemot').value, nedarim_mosad_id: $('sMosad').value, nedarim_api_password: $('sNedKey').value,
       google_enabled: $('sGoogleOn').checked, google_client_id: $('sGoogleId').value,
       announcement_enabled: $('aOn').checked, announcement_text: $('aText').value,
+      limited_notice_enabled: $('lnOn').checked, limited_notice_text: $('lnText').value,
       yemot_paths: readPaths(), client_statuses: readStatuses(),
       resend_api_key: $('sResend').value, mail_from: $('sFrom').value, site_url: $('sSite').value, ...welcomeFields(),
     };

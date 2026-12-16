@@ -9,9 +9,9 @@
 //  החיבור נשמר בעוגייה מאובטחת (HttpOnly) ל-30 יום – הדפדפן לא שומר טוקנים.
 // ============================================================
 import { ApiError, unauthorized, forbidden, badRequest, readJson, str, clientIp, israelNow, json } from './http.js';
-import { getConfig } from './settings.js';
+import { getConfig, fillTemplate } from './settings.js';
 import { logAction } from './audit.js';
-import { permissionsOf, requirePermission, clientPermissions } from './permissions.js';
+import { permissionsOf, requirePermission, clientPermissions, METHODS } from './permissions.js';
 
 const SESSION_DAYS = 30;
 const MAX_FAILS = 8; // ניסיונות כושלים מאותה כתובת ברבע שעה
@@ -64,12 +64,40 @@ export function publicAccount(a, method = a.s_method || null) {
   return {
     id: a.id,
     method,
+    method_name: METHODS[method] || '',
     name: a.display_name,
     email: a.email || null,
     is_admin: permissionsOf(a, method).includes('admin'),
     permissions: clientPermissions(permissionsOf(a, method)),
     detailed_permissions: permissionsOf(a, method),
   };
+}
+
+// כניסה מוגבלת: דרך הכניסה הנוכחית נותנת פחות הרשאות מדרך כניסה אחרת שזמינה למשתמש
+export async function limitedNotice(env, a, method) {
+  if (!method) return null;
+  const cfg = await getConfig(env);
+  if (!cfg.limited_notice_enabled) return null;
+  const mine = new Set(permissionsOf(a, method));
+  const available = [];
+  if (a.password_hash || a.legacy_sha256) available.push('password');
+  if (a.email && cfg.google_enabled && cfg.google_client_id) available.push('google');
+  if ((await env.DB.prepare('SELECT 1 FROM ms_user_ips WHERE account_id = ? LIMIT 1').bind(a.id).first())) available.push('ip');
+  const better = available.filter((m) => {
+    if (m === method) return false;
+    const other = permissionsOf(a, m);
+    return other.length > mine.size && [...mine].every((p) => other.includes(p));
+  });
+  if (!better.length) return null;
+  const names = better.map((m) => METHODS[m]);
+  return {
+    text: fillTemplate(cfg.limited_notice_text, { 'דרך': METHODS[method], 'דרך מלאה': names.join(' או ') }),
+    better,
+  };
+}
+
+export async function publicAccountFull(env, a, method = a.s_method || null) {
+  return { ...publicAccount(a, method), limited: await limitedNotice(env, a, method) };
 }
 
 async function loginLog(env, request, { success, method, username, accountId }) {
@@ -123,7 +151,7 @@ async function openSession(env, request, account, method) {
     env.DB.prepare('UPDATE ms_accounts SET last_used_at = ? WHERE id = ?').bind(israelNow(), account.id),
     env.DB.prepare('DELETE FROM ms_sessions WHERE expires_at < ?').bind(new Date().toISOString()),
   ]);
-  return json({ authorized: true, user: publicAccount(account, method) }, 200, {
+  return json({ authorized: true, user: await publicAccountFull(env, account, method) }, 200, {
     'Set-Cookie': sessionCookie(token, SESSION_DAYS * 86400),
   });
 }

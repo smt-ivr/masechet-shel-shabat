@@ -63,6 +63,8 @@ const FIELDS = {
   welcome_note: [1000, false],
   announcement_enabled: [1, false],
   announcement_text: [300, false],
+  limited_notice_enabled: [1, false],
+  limited_notice_text: [400, false],
   yemot_paths: [20000, false],
   client_statuses: [2000, false],
   webhook_config: [8000, false],
@@ -73,6 +75,8 @@ const DEFAULTS = {
   mail_from: 'מסכת של שבת <masechet@smti.uk>',
   site_url: 'https://smti.uk/masechet/',
   announcement_enabled: '1',
+  limited_notice_enabled: '1',
+  limited_notice_text: 'ההתחברות בוצעה עם {דרך} ולכן האפשרויות מוגבלות. כדי לקבל את כל ההרשאות יש להתחבר עם {דרך מלאה}',
   yemot_paths: JSON.stringify(DEFAULT_PATHS),
   client_statuses: JSON.stringify(DEFAULT_STATUSES),
   announcement_text: 'הפיתוח של האתר החדש הושלם! אין צורך להשתמש יותר באתר הישן',
@@ -96,6 +100,7 @@ export async function getConfig(env) {
   }
   values.google_enabled = values.google_enabled === '1';
   values.announcement_enabled = values.announcement_enabled === '1';
+  values.limited_notice_enabled = values.limited_notice_enabled === '1';
   cache = { at: Date.now(), values };
   return values;
 }
@@ -122,6 +127,7 @@ const LABELS = {
   mail_from: 'שולח המייל', site_url: 'כתובת האתר', welcome_subject: 'נושא מייל הפתיחה', welcome_title: 'כותרת מייל הפתיחה',
   welcome_body: 'גוף מייל הפתיחה', welcome_button: 'כפתור מייל הפתיחה', welcome_note: 'הערת מייל הפתיחה',
   announcement_enabled: 'הצגת ההודעה', announcement_text: 'טקסט ההודעה', yemot_paths: 'כתובות במערכת ימות', client_statuses: 'סטטוסים של לקוחות', webhook_config: 'הגדרות Webhook',
+  limited_notice_enabled: 'הודעה על כניסה מוגבלת', limited_notice_text: 'טקסט ההודעה על כניסה מוגבלת',
 };
 
 // מחזיר רק את מה שבאמת השתנה – לתיעוד ביומן הפעולות
@@ -133,7 +139,7 @@ export async function updateSettings(env, body) {
   const saved = Object.fromEntries(results.map((r) => [r.key, r.value]));
   for (const [k, [max, secret]] of Object.entries(FIELDS)) {
     if (body[k] === undefined) continue;
-    let v = k === 'google_enabled' || k === 'announcement_enabled' ? (body[k] ? '1' : '0') : String(body[k] ?? '').slice(0, max);
+    let v = k === 'google_enabled' || k === 'announcement_enabled' || k === 'limited_notice_enabled' ? (body[k] ? '1' : '0') : String(body[k] ?? '').slice(0, max);
     if (k === 'yemot_paths') v = JSON.stringify(validatePaths(body[k]));
     if (k === 'client_statuses') v = JSON.stringify(validateStatuses(body[k]));
     if (k === 'webhook_config') v = JSON.stringify(body[k] && typeof body[k] === 'object' ? body[k] : {});

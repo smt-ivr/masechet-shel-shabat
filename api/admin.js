@@ -93,7 +93,12 @@ function methodChanges(before, after) {
 async function listAccounts(env) {
   const { results } = await env.DB.prepare('SELECT * FROM ms_accounts ORDER BY is_admin DESC, active DESC, display_name').all();
   const { results: ips } = await env.DB.prepare('SELECT * FROM ms_user_ips ORDER BY id').all();
-  return json({ accounts: results.map((a) => accountOut(a, ips)), permissions: PERMISSIONS, groups: PERMISSION_GROUPS, methods: METHODS });
+  const { results: last } = await env.DB.prepare(
+    `SELECT l.account_id, l.method, l.created_at FROM ms_login_log l
+     JOIN (SELECT account_id, MAX(id) mid FROM ms_login_log WHERE success = 1 AND account_id IS NOT NULL GROUP BY account_id) x ON x.mid = l.id`,
+  ).all();
+  const lastBy = Object.fromEntries(last.map((r) => [r.account_id, r]));
+  return json({ accounts: results.map((a) => ({ ...accountOut(a, ips), last_login: lastBy[a.id] || null })), permissions: PERMISSIONS, groups: PERMISSION_GROUPS, methods: METHODS });
 }
 
 async function createAccount(request, env, ctx) {

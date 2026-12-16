@@ -6,7 +6,7 @@
 // ============================================================
 import { json, errorResponse, notFound, readJson, str, clientIp } from './http.js';
 import { ensureSchema } from './schema.js';
-import { login, loginGoogle, loginOptions, logout, authenticate, publicAccount } from './auth.js';
+import { login, loginGoogle, loginOptions, logout, authenticate, publicAccountFull } from './auth.js';
 import { proxyYemot, proxyNedarim, connectionStatus } from './proxy.js';
 import { handleAdmin } from './admin.js';
 import { logAction } from './audit.js';
@@ -68,7 +68,7 @@ export async function handleApi(request, env, path) {
 
     const ctx = await authenticate(request, env);
 
-    if (path === 'auth/me' && m === 'GET') return json({ user: publicAccount(ctx.account), ip: clientIp(request) });
+    if (path === 'auth/me' && m === 'GET') return json({ user: await publicAccountFull(env, ctx.account), ip: clientIp(request) });
     if (path === 'status' && m === 'GET') return json(await connectionStatus(env));
     // הכתובות בימות שהאתר עובד איתן (נערכות בהגדרות הניהול)
     if (path === 'config' && m === 'GET') {
