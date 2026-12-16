@@ -11,7 +11,7 @@
 import { ApiError, unauthorized, forbidden, badRequest, readJson, str, clientIp, israelNow, json } from './http.js';
 import { getConfig } from './settings.js';
 import { logAction } from './audit.js';
-import { permissionsOf, requirePermission } from './permissions.js';
+import { permissionsOf, requirePermission, clientPermissions } from './permissions.js';
 
 const SESSION_DAYS = 30;
 const MAX_FAILS = 8; // ניסיונות כושלים מאותה כתובת ברבע שעה
@@ -66,8 +66,9 @@ export function publicAccount(a, method = a.s_method || null) {
     method,
     name: a.display_name,
     email: a.email || null,
-    is_admin: !!a.is_admin,
-    permissions: permissionsOf(a),
+    is_admin: permissionsOf(a, method).includes('admin'),
+    permissions: clientPermissions(permissionsOf(a, method)),
+    detailed_permissions: permissionsOf(a, method),
   };
 }
 
@@ -168,7 +169,7 @@ export async function login(request, env) {
     if (!password) return json({ authorized: false, ip });
     throw new ApiError(401, 'bad_credentials', 'הסיסמה שגויה');
   }
-  await logAction(env, request, { account }, { kind: 'auth', action: 'כניסה', target: password ? 'סיסמה' : `IP מורשה (${ip})` });
+  await logAction(env, request, { account: { ...account, s_method: password ? 'password' : 'ip' } }, { kind: 'auth', action: 'כניסה', target: password ? 'סיסמה' : `IP מורשה (${ip})` });
   return openSession(env, request, account, password ? 'password' : 'ip');
 }
 
@@ -196,7 +197,7 @@ export async function loginGoogle(request, env) {
   const account = await env.DB.prepare('SELECT * FROM ms_accounts WHERE email = ? AND active = 1').bind(email).first();
   await loginLog(env, request, { success: !!account, method: 'google', username: email, accountId: account?.id });
   if (!account) throw new ApiError(401, 'no_user', `אין במערכת משתמש פעיל עם המייל ${g.email}. פנו למנהל המערכת`);
-  await logAction(env, request, { account }, { kind: 'auth', action: 'כניסה', target: `Google (${email})` });
+  await logAction(env, request, { account: { ...account, s_method: 'google' } }, { kind: 'auth', action: 'כניסה', target: `Google (${email})` });
   return openSession(env, request, account, 'google');
 }
 

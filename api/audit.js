@@ -31,10 +31,38 @@ export function siteOf(request) {
   return null;
 }
 
-export async function logAction(env, request, ctx, { kind, action, target = '', details = null, status = 'ok' }) {
+// תחום הפעולה – לסינון ולאייקון ביומן
+export function areaOf(kind, action = '') {
+  if (kind === 'auth' && !/הודעה/.test(action)) return 'auth';
+  if (kind === 'netfree') return 'netfree';
+  if (kind === 'cleanup') return 'auth';
+  if (/הגרל|זכייה/.test(action)) return 'lottery';
+  if (/הודעה/.test(action)) return 'messages';
+  if (/מבחן|שאל|הקלט/.test(action)) return 'exams';
+  if (/Webhook|רישום/.test(action)) return 'webhook';
+  if (/לקוח|סטטוס/.test(action)) return 'clients';
+  if (/נדרים|טעינ|כרטיס/.test(action)) return 'nedarim';
+  if (kind === 'admin') return 'admin';
+  if (/^ימות/.test(action)) return 'yemot';
+  return 'other';
+}
+
+// activity = פעולה מובנת (סגירת מבחן, הוספת לקוח, טעינה...); security = כניסות, נטפרי, ניקוי; technical = פניות לימות / נדרים
+function categoryOf(kind, action, summary) {
+  if (summary) return 'activity';
+  if (/הגרל|זכייה|Webhook/.test(action)) return 'activity';
+  if (/הודעה/.test(action) && kind !== 'netfree') return 'activity';
+  if (['auth', 'netfree', 'cleanup'].includes(kind)) return 'security';
+  if (kind === 'admin') return 'activity';
+  if (kind === 'write' && !/^(ימות|נדרים):/.test(action)) return 'activity';
+  return 'technical';
+}
+
+export async function logAction(env, request, ctx, { kind, action, target = '', details = null, status = 'ok', summary = null, area = null, category = null }) {
   try {
     await env.DB.prepare(
-      'INSERT INTO ms_action_log (created_at, account_id, account_name, ip, kind, action, target, details, status, site) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      `INSERT INTO ms_action_log (created_at, account_id, account_name, ip, kind, action, target, details, status, site, login_method, summary, area, category)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
       .bind(
         israelNow(),
@@ -47,6 +75,10 @@ export async function logAction(env, request, ctx, { kind, action, target = '', 
         details ? JSON.stringify(details).slice(0, 4000) : null,
         String(status || '').slice(0, 200),
         siteOf(request),
+        ctx?.account?.s_method || null,
+        summary ? String(summary).slice(0, 500) : null,
+        area || areaOf(kind, action),
+        category || categoryOf(kind, action, summary),
       )
       .run();
   } catch (e) {

@@ -114,7 +114,8 @@ async function createLottery(request, env, ctx) {
   const id = r.meta.last_row_id;
   await insertWinners(env, id, winners);
   await logAction(env, request, ctx, {
-    kind: 'write', action: 'שמירת הגרלה', target: l.title,
+    kind: 'write', action: 'שמירת הגרלה', target: l.title, area: 'lottery',
+    summary: `הגרלה "${l.title}" (${l.exam_name || key}): ${winners.length} זוכים – ${winners.slice(0, 5).map((w) => w.name || w.zeout).join(', ')}${winners.length > 5 ? ' ועוד' : ''}`,
     details: { מבחן: l.exam_name || key, זוכים: winners.map((w) => `${w.name || ''} (${w.zeout})`).join(', '), 'סכום לזוכה': l.prize_amount, משתתפים: l.pool_size },
   });
   return json({ id, lottery: await loadLottery(env, id) });
@@ -244,7 +245,8 @@ async function loadPrizes(request, env, ctx, id) {
     ).bind(status, message, tlush || null, client ? String(client.ClientId) : null, now, ctx.account.display_name, w.id).run();
     results.push({ id: w.id, zeout: w.zeout, name: w.name, amount, status, message, tlush_id: tlush, balance: client?.Ytra || '' });
     await logAction(env, request, ctx, {
-      kind: 'write', action: 'נדרים: טעינת זכייה בהגרלה', target: `${w.name || ''} (${w.zeout})`,
+      kind: 'write', action: 'נדרים: טעינת זכייה בהגרלה', target: `${w.name || ''} (${w.zeout})`, area: 'lottery',
+      summary: `טעינת זכייה ₪${amount} ל${w.name || w.zeout} (הגרלה "${l.title}")${status === 'ok' ? '' : ' – נכשל'}`,
       details: { הגרלה: l.title, סכום: amount, 'מספר לקוח בנדרים': client?.ClientId || '', טעינה: tlush || '' }, status: status === 'ok' ? 'OK' : `נכשל: ${message}`,
     });
   }
@@ -272,7 +274,8 @@ async function unloadWinner(request, env, ctx, id, wid) {
       .bind('הטעינה בוטלה', israelNow(), ctx.account.display_name, wid).run();
   }
   await logAction(env, request, ctx, {
-    kind: 'write', action: 'נדרים: ביטול טעינת זכייה', target: `${w.name || ''} (${w.zeout})`,
+    kind: 'write', action: 'נדרים: ביטול טעינת זכייה', target: `${w.name || ''} (${w.zeout})`, area: 'lottery',
+    summary: `ביטול טעינת זכייה ל${w.name || w.zeout} (הגרלה "${l.title}")${ok ? '' : ' – נכשל'}`,
     details: { הגרלה: l.title, טעינה: w.tlush_id }, status: ok ? 'OK' : `נכשל: ${r.Message || ''}`,
   });
   if (!ok) throw new ApiError(502, 'nedarim_failed', `ביטול הטעינה נכשל: ${r.Message || 'שגיאה'}`);
@@ -337,8 +340,8 @@ export async function handleLotteries(request, env, ctx, sub, url) {
   const m = request.method;
   const tm = sub.match(/^templates(?:\/(\d+))?$/);
   if (tm) {
-    if (m === 'GET' && !tm[1]) { requireAnyPermission(ctx, ['exams_view', 'exams_manage']); return listTemplates(env); }
-    requirePermission(ctx, 'exams_manage');
+    if (m === 'GET' && !tm[1]) { requireAnyPermission(ctx, ['lottery_view', 'lottery_manage']); return listTemplates(env); }
+    requirePermission(ctx, 'lottery_manage');
     if (m === 'POST' && !tm[1]) return saveTemplate(request, env, ctx, null);
     if (m === 'PUT' && tm[1]) return saveTemplate(request, env, ctx, Number(tm[1]));
     if (m === 'DELETE' && tm[1]) return deleteTemplate(request, env, ctx, Number(tm[1]));
@@ -346,13 +349,13 @@ export async function handleLotteries(request, env, ctx, sub, url) {
   const idm = sub.match(/^(\d+)$/);
   const loadm = sub.match(/^(\d+)\/load$/);
   const unm = sub.match(/^(\d+)\/winners\/(\d+)\/unload$/);
-  if (!sub && m === 'GET') { requireAnyPermission(ctx, ['exams_view', 'exams_manage']); return listLotteries(env, url); }
-  if (idm && m === 'GET') { requireAnyPermission(ctx, ['exams_view', 'exams_manage']); return json({ lottery: await loadLottery(env, Number(idm[1])) }); }
-  if (!sub && m === 'POST') { requirePermission(ctx, 'exams_manage'); return createLottery(request, env, ctx); }
-  if (sub === 'relink' && m === 'POST') { requirePermission(ctx, 'exams_manage'); return relink(request, env, ctx); }
-  if (idm && m === 'PUT') { requirePermission(ctx, 'exams_manage'); return updateLottery(request, env, ctx, Number(idm[1])); }
-  if (idm && m === 'DELETE') { requirePermission(ctx, 'exams_manage'); return deleteLottery(request, env, ctx, Number(idm[1])); }
-  if (loadm && m === 'POST') { requirePermission(ctx, 'nedarim_charge'); return loadPrizes(request, env, ctx, Number(loadm[1])); }
-  if (unm && m === 'POST') { requirePermission(ctx, 'nedarim_charge'); return unloadWinner(request, env, ctx, Number(unm[1]), Number(unm[2])); }
+  if (!sub && m === 'GET') { requireAnyPermission(ctx, ['lottery_view', 'lottery_manage']); return listLotteries(env, url); }
+  if (idm && m === 'GET') { requireAnyPermission(ctx, ['lottery_view', 'lottery_manage']); return json({ lottery: await loadLottery(env, Number(idm[1])) }); }
+  if (!sub && m === 'POST') { requirePermission(ctx, 'lottery_manage'); return createLottery(request, env, ctx); }
+  if (sub === 'relink' && m === 'POST') { requireAnyPermission(ctx, ['exams_close', 'lottery_manage']); return relink(request, env, ctx); }
+  if (idm && m === 'PUT') { requirePermission(ctx, 'lottery_manage'); return updateLottery(request, env, ctx, Number(idm[1])); }
+  if (idm && m === 'DELETE') { requirePermission(ctx, 'lottery_manage'); return deleteLottery(request, env, ctx, Number(idm[1])); }
+  if (loadm && m === 'POST') { requirePermission(ctx, 'lottery_load'); return loadPrizes(request, env, ctx, Number(loadm[1])); }
+  if (unm && m === 'POST') { requirePermission(ctx, 'lottery_load'); return unloadWinner(request, env, ctx, Number(unm[1]), Number(unm[2])); }
   throw notFound('הכתובת לא נמצאה');
 }

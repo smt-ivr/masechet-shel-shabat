@@ -293,6 +293,40 @@ const MIGRATIONS = [
       `CREATE INDEX IF NOT EXISTS ms_webhook_log_zeout ON ms_webhook_log(zeout)`,
     ],
   },
+  {
+    // הרשאות מפורטות, הרשאות לפי דרך כניסה, ויומן פעולות מובן (תיאור, תחום, דרך הכניסה)
+    version: 12,
+    name: 'granular_permissions_activity_log',
+    sql: [
+      `ALTER TABLE ms_accounts ADD COLUMN method_permissions TEXT`,
+      `ALTER TABLE ms_accounts ADD COLUMN perm_version INTEGER NOT NULL DEFAULT 1`,
+      `ALTER TABLE ms_action_log ADD COLUMN login_method TEXT`,
+      `ALTER TABLE ms_action_log ADD COLUMN summary TEXT`,
+      `ALTER TABLE ms_action_log ADD COLUMN area TEXT`,
+      `ALTER TABLE ms_action_log ADD COLUMN category TEXT`,
+      `UPDATE ms_action_log SET category = CASE
+         WHEN kind IN ('auth','netfree','cleanup') AND action NOT LIKE '%הודעה%' THEN 'security'
+         WHEN kind = 'admin' OR action LIKE '%הודעה%' THEN 'activity'
+         WHEN kind = 'write' AND action IN ('נדרים: טעינה','נדרים: פריקת טעינה','נדרים: שמירת לקוח','נדרים: הוספת כרטיס מגנטי') THEN 'activity'
+         WHEN kind = 'write' AND action NOT LIKE 'ימות:%' AND action NOT LIKE 'נדרים:%' THEN 'activity'
+         WHEN action LIKE 'נדרים: טעינת זכייה%' OR action LIKE 'נדרים: ביטול טעינת זכייה%' THEN 'activity'
+         ELSE 'technical' END`,
+      `UPDATE ms_action_log SET area = CASE
+         WHEN kind = 'netfree' THEN 'netfree'
+         WHEN kind IN ('auth','cleanup') AND action NOT LIKE '%הודעה%' THEN 'auth'
+         WHEN action LIKE '%הגרל%' OR action LIKE '%זכייה%' THEN 'lottery'
+         WHEN action LIKE '%הודעה%' THEN 'messages'
+         WHEN action LIKE '%Webhook%' OR action LIKE '%רישום%' THEN 'webhook'
+         WHEN action LIKE 'נדרים:%' THEN 'nedarim'
+         WHEN kind = 'admin' THEN 'admin'
+         WHEN action LIKE 'ימות:%' THEN 'yemot'
+         ELSE 'other' END`,
+      `UPDATE ms_action_log SET login_method = CASE WHEN target = 'סיסמה' THEN 'password' WHEN target LIKE 'IP%' THEN 'ip' WHEN target LIKE 'Google%' THEN 'google' END
+       WHERE kind = 'auth' AND action = 'כניסה'`,
+      `CREATE INDEX IF NOT EXISTS ms_action_log_cat ON ms_action_log(category, id)`,
+      `CREATE INDEX IF NOT EXISTS ms_action_log_acc ON ms_action_log(account_id, id)`,
+    ],
+  },
 ];
 
 let ready = null;

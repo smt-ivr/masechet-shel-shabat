@@ -9,7 +9,8 @@
 import { ApiError, badRequest } from './http.js';
 import { getConfig } from './settings.js';
 import { logAction, safeDetails } from './audit.js';
-import { requirePermission, requireAnyPermission } from './permissions.js';
+import { requirePermission, requireAnyPermission, requireAll } from './permissions.js';
+import { describeYemot, describeNedarim, nedarimPermission } from './activity.js';
 import { enforcePaths, getPaths, rulesFromPaths, fixDoublePrefix } from './yemot-paths.js';
 
 const YEMOT_BASE = 'https://www.call2all.co.il/ym/api/';
@@ -110,22 +111,29 @@ export async function proxyYemot(request, env, ctx, method) {
   const action = YEMOT_NAMES[method] || method;
   const target = yemotTarget(logged);
 
-  // הרשאות: קריאה – צפייה בלקוחות / במבחנים / אתר ישן.
-  // שמירת קובץ הלקוחות – עריכת לקוחות. כל שינוי אחר בימות – ניהול מבחנים
+  // כתובות: רק הכתובות שהאתר עובד איתן (הגדרות הניהול) וכל מה שמתחתן
+  const paths = getPaths(cfg.yemot_paths);
   try {
-    if (kind === 'read') requireAnyPermission(ctx, ['clients_view', 'exams_view', 'old_site']);
-    else if (method === 'UploadTextFile' && /ListAllInformation/i.test(target)) requirePermission(ctx, 'clients_edit');
-    else requirePermission(ctx, 'exams_manage');
+    enforcePaths(method, logged, rulesFromPaths(paths));
   } catch (err) {
-    await logAction(env, request, ctx, { kind, action, target, details: safeDetails(logged), status: 'נחסם: אין הרשאה' });
+    await logAction(env, request, ctx, { kind, action, target, details: safeDetails(logged), status: `נחסם: ${err.message}` });
     throw err;
   }
 
-  // כתובות: רק הכתובות שהאתר עובד איתן (הגדרות הניהול) וכל מה שמתחתן
+  // הרשאות: קריאה – צפייה בלקוחות / במבחנים / בהגרלות / אתר ישן.
+  // שינוי – לפי מה שמשתנה בפועל: בקובץ הלקוחות (הוספה / עריכה / סטטוס / מחיקה), שאלות המבחן, סגירת מבחן
+  let desc = { perms: [], summary: null };
   try {
-    enforcePaths(method, logged, rulesFromPaths(getPaths(cfg.yemot_paths)));
+    if (kind === 'read') requireAnyPermission(ctx, ['clients_view', 'exams_view', 'lottery_view', 'old_site']);
+    else {
+      desc = await describeYemot(cfg, paths, method, logged);
+      requireAll(ctx, desc.perms.length ? desc.perms : ['exams_questions']);
+    }
   } catch (err) {
-    await logAction(env, request, ctx, { kind, action, target, details: safeDetails(logged), status: `נחסם: ${err.message}` });
+    await logAction(env, request, ctx, {
+      kind, action, target, details: desc.details || safeDetails(logged), status: `נחסם: ${err.message}`,
+      summary: desc.summary ? `ניסיון: ${desc.summary}` : null, area: desc.area,
+    });
     throw err;
   }
 
@@ -135,7 +143,7 @@ export async function proxyYemot(request, env, ctx, method) {
   // קבצים (הקלטות) – מועברים כמו שהם
   if (!contentType.includes('json')) {
     if (kind === 'write' || (await shouldLogRead(env, ctx, action, target))) {
-      await logAction(env, request, ctx, { kind, action, target, details: safeDetails(logged), status: String(upstream.status) });
+      await logAction(env, request, ctx, { kind, action, target, details: desc.details || safeDetails(logged), status: String(upstream.status), summary: desc.summary && !upstream.ok ? `${desc.summary} – נכשל` : desc.summary, area: desc.area });
     }
     const headers = new Headers();
     for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges', 'content-disposition']) {
@@ -154,7 +162,11 @@ export async function proxyYemot(request, env, ctx, method) {
   } catch { /* לא JSON */ }
 
   if (kind === 'write' || (await shouldLogRead(env, ctx, action, target))) {
-    await logAction(env, request, ctx, { kind, action, target, details: safeDetails(logged), status });
+    const okWrite = upstream.ok && !/^(ERROR|Exception|false)/i.test(status) && !/"success"\s*:\s*false/.test(text);
+    await logAction(env, request, ctx, {
+      kind, action, target, details: desc.details || safeDetails(logged), status,
+      summary: desc.summary ? (okWrite ? desc.summary : `${desc.summary} – נכשל`) : null, area: desc.area,
+    });
   }
   return new Response(text, {
     status: upstream.status,
@@ -169,15 +181,18 @@ export async function proxyNedarim(request, env, ctx) {
   const kind = NEDARIM_ACTIONS[actionKey];
   if (!kind) throw badRequest('פעולה לא מורשית מול נדרים');
 
-  // הרשאות: קריאה – צפייה בלקוחות; שמירת לקוח – עריכת לקוחות; טעינות וכרטיסים – טעינות וכרטיסים
-  const perm = kind === 'read' ? 'clients_view' : actionKey === 'SaveClientCard' ? 'clients_edit' : 'nedarim_charge';
+  // הרשאות: קריאה – צפייה בלקוחות / בהגרלות; שמירת לקוח – הוספה או עריכה; טעינה / ביטול / כרטיסים – כל אחד בנפרד
   try {
-    requirePermission(ctx, perm);
+    if (kind === 'read') requireAnyPermission(ctx, ['clients_view', 'lottery_view', 'old_site']);
+    else requirePermission(ctx, nedarimPermission(actionKey, params));
   } catch (err) {
     const blocked = Object.fromEntries([...params].filter(([k]) => !['MosadId', 'ApiPassword', 'Action'].includes(k)));
+    let d = { summary: null };
+    if (kind === 'write') { try { d = await describeNedarim(await getConfig(env), actionKey, blocked, true); } catch { /* בלי תיאור */ } }
     await logAction(env, request, ctx, {
       kind, action: NEDARIM_NAMES[actionKey] || actionKey, target: blocked.ClientId || blocked.Zeout || blocked.TlushId || '',
-      details: safeDetails(blocked), status: 'נחסם: אין הרשאה',
+      details: safeDetails(blocked), status: `נחסם: ${err.message}`,
+      summary: d.summary ? `ניסיון: ${d.summary}` : null, area: d.area,
     });
     throw err;
   }
@@ -203,7 +218,10 @@ export async function proxyNedarim(request, env, ctx) {
   const logged = Object.fromEntries([...params].filter(([k]) => !['MosadId', 'ApiPassword', 'Action'].includes(k)));
   const action = NEDARIM_NAMES[actionKey] || actionKey;
   const target = logged.ClientId || logged.Zeout || logged.TlushId || '';
-  if (kind === 'write' || (await shouldLogRead(env, ctx, action, target))) {
+  if (kind === 'write') {
+    const d = await describeNedarim(cfg, actionKey, logged, /^OK/i.test(status));
+    await logAction(env, request, ctx, { kind, action, target, details: safeDetails(logged), status, summary: d.summary, area: d.area });
+  } else if (await shouldLogRead(env, ctx, action, target)) {
     await logAction(env, request, ctx, { kind, action, target, details: safeDetails(logged), status });
   }
   return new Response(text, {
