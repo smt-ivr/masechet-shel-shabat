@@ -381,8 +381,21 @@ const MsSession = (() => {
 
     // חסימות נטפרי: מזוהות ומדווחות ב-netfree-watch.js (נטען לפני הקובץ הזה)
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupLogin);
-    else setupLogin();
+    // הגיעו בלחיצה מהאזור האישי של SMT (smti.uk/my): מחליפים אישור חתום בחיבור רגיל. לא הצליח? נשארים במסך הכניסה הרגיל
+    async function smtEnter(project, exchange) {
+      if (location.hash !== '#smt') return;
+      history.replaceState(null, '', location.pathname + location.search);
+      try {
+        const r = await fetch('/my/api/pass', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: project }), signal: AbortSignal.timeout(8000) });
+        const { pass } = await r.json();
+        if (pass) await exchange(pass);
+      } catch (e) { /* מסך הכניסה הרגיל */ }
+    }
+    const enterFromSmt = () => smtEnter('masechet', async (credential) => saveSession((await call('POST', 'auth/google', { credential })).user));
+    const startLogin = () => (location.hash === '#smt' ? enterFromSmt().then(setupLogin) : setupLogin());
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startLogin);
+    else startLogin();
 
     return {
         ready: () => readyPromise,

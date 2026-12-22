@@ -11,6 +11,7 @@
 import { ApiError, unauthorized, forbidden, badRequest, readJson, str, clientIp, israelNow, json } from './http.js';
 import { getConfig, fillTemplate } from './settings.js';
 import { logAction } from './audit.js';
+import { smtPass } from './smt-pass.js';
 import { permissionsOf, requirePermission, clientPermissions, METHODS, PERMISSIONS } from './permissions.js';
 
 const SESSION_DAYS = 30;
@@ -234,8 +235,11 @@ export async function loginGoogle(request, env) {
   if (!credential) throw badRequest('חסר אסימון Google');
   await checkRateLimit(env, request);
 
-  const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
-  const g = res.ok ? await res.json() : null;
+  let g = await smtPass(credential, 'masechet', cfg.google_client_id);
+  if (!g) {
+    const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+    g = res.ok ? await res.json() : null;
+  }
   if (!g || !g.email || g.aud !== cfg.google_client_id || String(g.email_verified) !== 'true' || Number(g.exp) * 1000 < Date.now()) {
     throw new ApiError(401, 'google_failed', 'האימות מול Google נכשל. נסו שוב');
   }
