@@ -12,6 +12,7 @@ import { ensureSchema } from './schema.js';
 import { getConfig, getStatuses } from './settings.js';
 import { getPaths, normalizePath } from './yemot-paths.js';
 import { sha256Hex, requireAdmin } from './auth.js';
+import { requirePermission } from './permissions.js';
 import { logAction } from './audit.js';
 
 const YEMOT_BASE = 'https://www.call2all.co.il/ym/api/';
@@ -316,6 +317,33 @@ async function logout(request, env) {
   return json({ ok: true }, 200, { 'Set-Cookie': cookieHeader('', 0) });
 }
 
+// ===== איש צוות נכנס לאזור האישי של נבחן (מכרטיס הלקוח באתר) =====
+// חיבור קצר (שעתיים), מסומן כצפייה של איש צוות, ונרשם ביומן הפעולות. לא נרשם ככניסה של הנבחן
+const STAFF_HOURS = 2;
+export async function staffOpenStudent(request, env, ctx) {
+  requirePermission(ctx, 'clients_view');
+  const b = await readJson(request).catch(() => ({}));
+  const id = normId(b.zeout);
+  if (id.length !== 9) throw badRequest('מספר זהות לא תקין');
+  const cfg = await getConfig(env);
+  const c = (await readClients(env, cfg, getPaths(cfg.yemot_paths))).get(id);
+  if (!c) throw notFound('מספר הזהות לא נמצא בקובץ הלקוחות');
+  const token = randomToken();
+  const staffName = ctx.account.display_name || '';
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO ms_student_sessions (token_hash, zeout, ip, user_agent, created_at, expires_at, last_seen, staff_account_id, staff_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(await sha256Hex(token), id, clientIp(request), (request.headers.get('user-agent') || '').slice(0, 300), israelNow(),
+        new Date(Date.now() + STAFF_HOURS * 3600000).toISOString(), israelNow(), ctx.account.id, staffName),
+    env.DB.prepare('DELETE FROM ms_student_sessions WHERE expires_at < ?').bind(new Date().toISOString()),
+  ]);
+  const name = `${c.first} ${c.last}`.trim() || id;
+  await logAction(env, request, ctx, {
+    kind: 'admin', action: 'כניסה לאזור האישי של נבחן', target: `${name} (${c.zeout})`,
+    summary: `כניסה לאזור האישי של ${name} (${c.zeout})`, area: 'clients', category: 'activity',
+  });
+  return json({ url: '/masechet/personal' }, 200, { 'Set-Cookie': cookieHeader(token, STAFF_HOURS * 3600) });
+}
+
 // ===== הנתונים של הנבחן =====
 function statusName(cfg, v) {
   const s = getStatuses(cfg.client_statuses).find((x) => x.code === v || x.name === v);
@@ -400,6 +428,7 @@ async function me(request, env, wctx) {
     wins,
     logins,
     archive_ready: pending.n > 0,
+    staff: s.staff_account_id ? { name: s.staff_name || 'איש צוות' } : null,
   });
 }
 

@@ -530,6 +530,7 @@ tr:last-child td { border-bottom: none; }
     const tabs = [['exams', 'book', 'המבחנים שלי'], ['wins', 'trophy', D.settings.show_card ? 'זכיות וכרטיס' : 'זכיות'], ['profile', 'user', 'פרטים אישיים']];
     const ch = chart(D.exams);
     $('main').innerHTML = `
+      ${D.staff ? `<div class="notice" style="background:#e9eefb;border-color:#c9d5f3;color:#14306b">${icon('info')}<div><b>צפייה של איש צוות</b> – ${esc(D.staff.name)}, אתם רואים את האזור האישי כפי שהנבחן רואה אותו. החיבור הזה מסתיים אוטומטית בעוד שעתיים, או ביציאה.</div></div>` : ''}
       ${D.settings.notice ? `<div class="notice">${icon('bell')}<div>${esc(D.settings.notice)}</div></div>` : ''}
       <div class="hero">
         <div class="av">${esc(initials(p.first + ' ' + p.last))}</div>

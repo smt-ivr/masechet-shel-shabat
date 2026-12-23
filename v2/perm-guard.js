@@ -22,6 +22,7 @@
         { sel: '#openAddTlushBtn, #saveNewTlushBtn', perms: ['nedarim_load'] },
         { sel: '[onclick*="prikTlush"]', perms: ['nedarim_unload'] },
         { sel: 'a[href="/masechet/old/"]', perms: ['old_site'] },
+        { sel: '#openPersonalAreaBtn', perms: ['clients_view'] },
         { sel: '.lot-need-manage', perms: ['lottery_manage'] },
         { sel: '.lot-need-charge', perms: ['lottery_load'] },
         { sel: '#msBulkBar [data-act="status"]', perms: ['clients_status'] },

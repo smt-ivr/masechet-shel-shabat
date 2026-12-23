@@ -386,6 +386,15 @@ const MIGRATIONS = [
       `CREATE INDEX IF NOT EXISTS ms_exam_results_exam ON ms_exam_results(exam_path)`,
     ],
   },
+  {
+    // כניסה של איש צוות לאזור האישי של נבחן (מכרטיס הלקוח)
+    version: 15,
+    name: 'student_staff_view',
+    sql: [
+      `ALTER TABLE ms_student_sessions ADD COLUMN staff_account_id INTEGER`,
+      `ALTER TABLE ms_student_sessions ADD COLUMN staff_name TEXT`,
+    ],
+  },
 ];
 
 let ready = null;
