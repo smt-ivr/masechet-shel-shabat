@@ -211,6 +211,56 @@ tr:last-child td { border-bottom: none; }
   .num { width: 40px; height: 40px; }
   .score { min-width: 54px; font-size: 1.05rem; }
 }
+
+/* ===== עיצוב בסגנון כרטיס ההודעה ===== */
+.login { background: radial-gradient(circle at 12% 0%, #2f5fd0 0%, transparent 50%), radial-gradient(circle at 100% 100%, #c98a12 0%, transparent 42%), linear-gradient(135deg, #0b2259 0%, #163a8f 60%, #2f5fd0 100%) !important; }
+.login-box .card, .login-card { border-radius: 22px !important; box-shadow: 0 24px 60px rgba(3,15,50,.35) !important; }
+.gbadge { display: inline-block; position: relative; z-index: 1; padding: 4px 14px; border-radius: 20px; background: linear-gradient(90deg, #f7cf5a, #f2a81d); color: #2b1f00; font-size: .78rem; font-weight: 800; letter-spacing: .03em; box-shadow: 0 4px 14px rgba(242,168,29,.4); }
+.hero { flex-direction: column; text-align: center; gap: 0; padding: 30px 24px 26px; border-radius: 26px;
+  background: radial-gradient(circle at 15% 0%, #2f5fd0 0%, transparent 55%), radial-gradient(circle at 100% 100%, #c98a12 0%, transparent 50%), linear-gradient(135deg, #0b2259 0%, #163a8f 60%, #2f5fd0 100%);
+  box-shadow: 0 20px 50px rgba(11,34,89,.28); }
+.hero::after { width: 240px; height: 240px; left: -70px; top: -110px; background: rgba(255,255,255,.07); }
+.hero::before { content: ''; position: absolute; width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,.07); right: -40px; bottom: -70px; }
+.hero .av { position: relative; z-index: 1; width: 76px; height: 76px; border-radius: 22px; margin: 14px auto 12px; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.28); box-shadow: 0 10px 30px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.2); font-size: 1.55rem; animation: pfFloat 3.2s ease-in-out infinite; }
+.hero h1 { position: relative; z-index: 1; font-size: 1.7rem; }
+.hero .meta { justify-content: center; position: relative; z-index: 1; margin-top: 10px; }
+.hero .tag { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); }
+@keyframes pfFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.stat { display: flex; gap: 12px; align-items: center; border: 1px solid #e6ebf6; background: linear-gradient(180deg, #f7f9fe, #fff); border-radius: 18px; box-shadow: 0 6px 18px rgba(11,34,89,.06); }
+.sic { flex-shrink: 0; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #163a8f, #2f5fd0); box-shadow: 0 6px 14px rgba(22,58,143,.28); }
+.sic svg.i { width: 23px; height: 23px; }
+.sic.gold { background: linear-gradient(135deg, #b8770a, #f2b01e); box-shadow: 0 6px 14px rgba(242,176,30,.35); }
+.sic.green { background: linear-gradient(135deg, #0f6b4c, #22a074); box-shadow: 0 6px 14px rgba(15,107,76,.28); }
+.stat .k { font-size: .82rem; }
+.stat .v { margin-top: 0; font-size: 1.6rem; color: #0b2259; }
+@media (max-width: 720px) { .stat { padding: 12px; gap: 10px; } .sic { width: 40px; height: 40px; border-radius: 12px; } .stat .v { font-size: 1.35rem; } }
+.card { border-radius: 22px; border: 1px solid #e9edf6; box-shadow: 0 10px 30px rgba(11,34,89,.06); }
+.card h3 { gap: 10px; color: #0b2259; }
+.hic { width: 34px; height: 34px; border-radius: 11px; display: inline-grid; place-items: center; color: #fff; background: linear-gradient(135deg, #163a8f, #2f5fd0); box-shadow: 0 4px 10px rgba(22,58,143,.25); }
+.hic svg.i { width: 18px; height: 18px; }
+.tabs { background: #fff; border: 1px solid #e6ebf6; box-shadow: 0 6px 18px rgba(11,34,89,.05); border-radius: 16px; }
+.tabs button.on { background: linear-gradient(135deg, #163a8f, #2f5fd0); color: #fff; box-shadow: 0 6px 14px rgba(22,58,143,.28); }
+.btn-gold { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 14px; height: 48px; padding: 0 22px; font-weight: 800; font-size: 1rem; color: #2b1f00; background: linear-gradient(90deg, #f7cf5a, #f2a81d); box-shadow: 0 10px 24px rgba(242,168,29,.35); transition: transform .15s, box-shadow .15s; }
+.btn-gold:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(242,168,29,.45); }
+.btn-gold:disabled { opacity: .6; cursor: not-allowed; }
+.pnote { display: flex; gap: 10px; align-items: center; padding: 11px 13px; border-radius: 12px; background: #fff8e6; border: 1px solid #f3dca0; color: #6b4e00; font-size: .9rem; }
+/* פניות */
+.rq-cta { border-radius: 24px; overflow: hidden; border: 1px solid #e6ebf6; background: #fff; box-shadow: 0 14px 36px rgba(11,34,89,.08); margin-bottom: 18px; }
+.rq-cta-hero { padding: 24px 22px 20px; text-align: center; color: #fff; position: relative; overflow: hidden;
+  background: radial-gradient(circle at 15% 0%, #2f5fd0 0%, transparent 55%), radial-gradient(circle at 100% 100%, #c98a12 0%, transparent 50%), linear-gradient(135deg, #0b2259 0%, #163a8f 60%, #2f5fd0 100%); }
+.rq-cta-hero .ic { width: 62px; height: 62px; margin: 10px auto 10px; border-radius: 19px; display: grid; place-items: center; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.28); box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+.rq-cta-hero .ic svg.i { width: 30px; height: 30px; }
+.rq-cta-hero h2 { margin: 0; font-size: 1.35rem; font-weight: 800; }
+.rq-cta-hero p { margin: 6px 0 0; color: rgba(255,255,255,.82); }
+.rq-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 18px; }
+@media (max-width: 720px) { .rq-tiles { grid-template-columns: 1fr; } }
+.rq-tile { text-align: right; display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 16px; border: 1px solid #e6ebf6; background: linear-gradient(180deg, #f7f9fe, #fff); transition: transform .15s, box-shadow .15s, border-color .15s; }
+.rq-tile:hover:not(:disabled) { transform: translateY(-2px); border-color: #b9c8ef; box-shadow: 0 10px 24px rgba(11,34,89,.1); }
+.rq-tile:disabled { cursor: not-allowed; opacity: .6; }
+.rq-tile b { display: block; color: #0b2259; font-size: .98rem; }
+.rq-tile small { color: #5b6478; font-size: .84rem; line-height: 1.45; }
+.rq-cta .pnote { margin: 0 18px 18px; }
+.rq-new .rq-kinds .pill.on { background: linear-gradient(135deg, #163a8f, #2f5fd0); border-color: transparent; }
 </style>
 </head>
 <body>
@@ -521,7 +571,7 @@ tr:last-child td { border-bottom: none; }
   function winsTab() {
     const w = D.wins;
     const older = D.settings.show_card ? 'זכיות מלפני כן מופיעות בהיסטוריית הטעינות של כרטיס נדרים.' : '';
-    const wins = `<div class="card"><h3>${icon('trophy')} זכיות בהגרלות</h3>
+    const wins = `<div class="card"><h3><span class="hic">${icon('trophy')}</span> זכיות בהגרלות</h3>
       <p class="desc">ההגרלות שנערכו במערכת ההגרלות החדשה. ${older}</p>
       ${w.length ? w.map((x) => `<div class="win"><div class="ic">${icon('trophy')}</div>
         <div class="info"><b>${esc(x.title || 'הגרלה')}</b><div style="color:var(--muted);font-size:.85rem">${esc(x.exam || '')}${x.date ? ' · ' + esc(fmtDate(x.date).split(' ')[0]) : ''}</div></div>
@@ -529,12 +579,12 @@ tr:last-child td { border-bottom: none; }
         : `<div class="empty">${icon('trophy')}<p>לא נרשמו זכיות במערכת ההגרלות החדשה</p></div>`}</div>`;
     if (!D.settings.show_card) return wins;
     let card;
-    if (!cardData) card = `<div class="card"><h3>${icon('card')} כרטיס נדרים</h3><div style="padding:20px 0;display:grid;place-items:center"><div class="spin dark"></div></div></div>`;
-    else if (cardData.error) card = `<div class="card"><h3>${icon('card')} כרטיס נדרים</h3><div class="empty"><p>${esc(cardData.error)}</p><button class="pill" data-reload-card>נסו שוב</button></div></div>`;
-    else if (!cardData.available || !cardData.found) card = `<div class="card"><h3>${icon('card')} כרטיס נדרים</h3><div class="empty">${icon('card')}<p>לא נמצא כרטיס נדרים על שמכם</p></div></div>`;
+    if (!cardData) card = `<div class="card"><h3><span class="hic">${icon('card')}</span> כרטיס נדרים</h3><div style="padding:20px 0;display:grid;place-items:center"><div class="spin dark"></div></div></div>`;
+    else if (cardData.error) card = `<div class="card"><h3><span class="hic">${icon('card')}</span> כרטיס נדרים</h3><div class="empty"><p>${esc(cardData.error)}</p><button class="pill" data-reload-card>נסו שוב</button></div></div>`;
+    else if (!cardData.available || !cardData.found) card = `<div class="card"><h3><span class="hic">${icon('card')}</span> כרטיס נדרים</h3><div class="empty">${icon('card')}<p>לא נמצא כרטיס נדרים על שמכם</p></div></div>`;
     else {
       const loads = [...cardData.loads].reverse();
-      card = `<div class="card"><h3>${icon('card')} כרטיס נדרים</h3>
+      card = `<div class="card"><h3><span class="hic">${icon('card')}</span> כרטיס נדרים</h3>
         <div class="balance"><div><div style="color:var(--muted);font-size:.85rem">יתרה זמינה</div><div class="big">${money(cardData.balance)}</div></div>
         <div class="cards-row">${cardData.cards.map((c) => `<div class="mcard">כרטיס<b>•••• ${esc(c.last4)}</b>${c.added ? `<span style="opacity:.75">מ-${esc(c.added)}</span>` : ''}</div>`).join('')}</div></div>
         <h3 style="margin-top:18px;font-size:.98rem">היסטוריית טעינות</h3>
@@ -548,7 +598,7 @@ tr:last-child td { border-bottom: none; }
   function profileTab() {
     const p = D.profile;
     return `<div class="grid2">
-      <div class="card"><h3>${icon('user')} הפרטים שלי</h3><p class="desc">כפי שהם רשומים במערכת. ${D.staff ? '' : '<a href="#" data-goto-update style="color:var(--navy);font-weight:600">בקשה לעדכון פרטים ←</a>'}</p>
+      <div class="card"><h3><span class="hic">${icon('user')}</span> הפרטים שלי</h3><p class="desc">כפי שהם רשומים במערכת. ${D.staff ? '' : '<a href="#" data-goto-update style="color:var(--navy);font-weight:600">בקשה לעדכון פרטים ←</a>'}</p>
         <div class="dl">
           <div><span>שם מלא</span><b>${esc(p.first + ' ' + p.last)}</b></div>
           <div><span>מספר זהות</span><b class="ltr">${esc(p.zeout)}</b></div>
@@ -557,7 +607,7 @@ tr:last-child td { border-bottom: none; }
           ${p.phone2 ? `<div><span>טלפון נוסף</span><b class="ltr">${esc(p.phone2)}</b></div>` : ''}
           <div><span>סך הנקודות</span><b>${p.points != null ? esc(p.points) : '—'}</b></div>
         </div></div>
-      <div class="card"><h3>${icon('device')} כניסות אחרונות</h3><p class="desc">אם אתם לא מזהים כניסה – פנו למשרד.</p>
+      <div class="card"><h3><span class="hic">${icon('device')}</span> כניסות אחרונות</h3><p class="desc">אם אתם לא מזהים כניסה – פנו למשרד.</p>
         ${D.logins.length ? `<table><tbody>${D.logins.map((l) => `<tr><td>${esc(fmtDate(l.created_at))}</td><td style="color:var(--muted)">${esc(device(l.user_agent))}</td></tr>`).join('')}</tbody></table>` : '<div class="empty"><p>אין</p></div>'}
       </div></div>`;
   }
@@ -570,6 +620,7 @@ tr:last-child td { border-bottom: none; }
       ${D.staff ? `<div class="notice" style="background:#e9eefb;border-color:#c9d5f3;color:#14306b">${icon('info')}<div><b>צפייה של איש צוות</b> – ${esc(D.staff.name)}, אתם רואים את האזור האישי כפי שהנבחן רואה אותו. החיבור הזה מסתיים אוטומטית בעוד שעתיים, או ביציאה.</div></div>` : ''}
       ${D.settings.notice ? `<div class="notice">${icon('bell')}<div>${esc(D.settings.notice)}</div></div>` : ''}
       <div class="hero">
+        <span class="gbadge">האזור האישי שלכם</span>
         <div class="av">${esc(initials(p.first + ' ' + p.last))}</div>
         <div style="position:relative;z-index:1">
           <h1>שלום, ${esc(p.first)} ${esc(p.last)}</h1>
@@ -577,12 +628,12 @@ tr:last-child td { border-bottom: none; }
         </div>
       </div>
       <div class="stats">
-        <div class="stat"><div class="k">${icon('book')} מבחנים</div><div class="v">${s.count}</div></div>
-        <div class="stat"><div class="k">${icon('chart')} ממוצע</div><div class="v">${s.avg != null ? s.avg : '—'}</div></div>
-        <div class="stat"><div class="k">${icon('star')} ציון שיא</div><div class="v">${s.best != null ? s.best : '—'}</div></div>
-        <div class="stat"><div class="k">${icon('gem')} נקודות</div><div class="v">${p.points != null ? p.points : '—'}</div></div>
+        <div class="stat"><div class="sic">${icon('book')}</div><div><div class="k">מבחנים</div><div class="v">${s.count}</div></div></div>
+        <div class="stat"><div class="sic">${icon('chart')}</div><div><div class="k">ממוצע</div><div class="v">${s.avg != null ? s.avg : '—'}</div></div></div>
+        <div class="stat"><div class="sic gold">${icon('star')}</div><div><div class="k">ציון שיא</div><div class="v">${s.best != null ? s.best : '—'}</div></div></div>
+        <div class="stat"><div class="sic green">${icon('gem')}</div><div><div class="k">נקודות</div><div class="v">${p.points != null ? p.points : '—'}</div></div></div>
       </div>
-      ${ch ? `<div class="card"><h3>${icon('chart')} מגמת הציונים</h3><p class="desc">עברתם ${s.passed} מתוך ${s.count} מבחנים</p>${ch}</div>` : ''}
+      ${ch ? `<div class="card"><h3><span class="hic">${icon('chart')}</span> מגמת הציונים</h3><p class="desc">עברתם ${s.passed} מתוך ${s.count} מבחנים</p>${ch}</div>` : ''}
       <div class="tabs" role="tablist">${tabs.map(([k, ic, t]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}" role="tab">${icon(ic)} ${t}${k === 'requests' && D.requests_unread ? ` <span class="bdg">${D.requests_unread}</span>` : ''}</button>`).join('')}</div>
       <div id="tabBody">${tab === 'exams' ? examsTab() : tab === 'wins' ? winsTab() : tab === 'requests' ? requestsTab() : profileTab()}</div>`;
     const q = $('q');
@@ -607,7 +658,7 @@ tr:last-child td { border-bottom: none; }
     if (rqForm) {
       const k = rqForm.kind;
       const f = (n, label, val, attrs = '') => `<div class="fld"><label>${label}</label><input data-rq="${n}" value="${esc(val)}" ${attrs}><div class="was">כרגע: ${esc(p[n] || '—')}</div></div>`;
-      form = `<div class="card rq-new"><h3 style="margin:0">${icon('plus')} פנייה חדשה</h3>
+      form = `<div class="card rq-new"><h3 style="margin:0"><span class="hic">${icon('plus')}</span> פנייה חדשה</h3>
         <div class="rq-kinds">${Object.entries(KIND_NAMES).map(([key, t]) => `<button class="pill ${k === key ? 'on' : ''}" data-rq-kind="${key}">${t}</button>`).join('')}</div>
         ${k === 'details' ? `<p class="desc" style="margin:0">שנו את הפרטים שצריך לתקן. הבקשה תעבור לאישור הצוות, ותקבלו כאן עדכון.</p>
           <div class="f2">${f('first', 'שם פרטי', rqForm.first ?? p.first, 'maxlength="30"')}${f('last', 'שם משפחה', rqForm.last ?? p.last, 'maxlength="30"')}
@@ -617,7 +668,7 @@ tr:last-child td { border-bottom: none; }
           : `<div class="fld"><label>נושא</label><input data-rq="subject" maxlength="80" value="${esc(rqForm.subject || '')}"></div>`}
           <div class="fld"><label>תוכן הפנייה</label><textarea data-rq="body" maxlength="2000">${esc(rqForm.body || '')}</textarea></div>`}
         ${rqForm.err ? `<div class="err">${icon('info')} ${esc(rqForm.err)}</div>` : ''}
-        <div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" data-rq-send ${rqForm.busy ? 'disabled' : ''}>${icon('send')} ${rqForm.busy ? 'שולח…' : 'שליחה'}</button><button class="btn btn-ghost" data-rq-cancel-form>ביטול</button></div>
+        <div style="display:flex;gap:8px"><button class="btn-gold" data-rq-send ${rqForm.busy ? 'disabled' : ''}>${icon('send')} ${rqForm.busy ? 'שולח…' : 'שליחת הפנייה'}</button><button class="btn btn-ghost" data-rq-cancel-form>ביטול</button></div>
       </div>`;
     }
     let list;
@@ -636,8 +687,14 @@ tr:last-child td { border-bottom: none; }
           ${!D.staff && r.status === 'open' ? `<button class="pill" style="margin-top:8px" data-rq-cancel="${r.id}">ביטול הפנייה</button>` : ''}
         </div>` : ''}</div>`;
     }).join('');
-    return `${D.staff ? '' : (rqForm ? form : `<div style="margin-bottom:12px"><button class="btn btn-primary btn-sm" data-rq-new>${icon('plus')} פנייה חדשה</button></div>`)}
-      <div class="card"><h3>${icon('msg')} הפניות שלי</h3><p class="desc">כל פנייה נשמרת כאן, עם התשובות של הצוות.</p>${list}</div>`;
+    const tiles = [['details', 'user', 'עדכון פרטים אישיים', 'שם או מספר טלפון שהשתנו'], ['exam', 'book', 'בירור על מבחן', 'שאלה על ציון, שאלה או תשובה'], ['general', 'msg', 'פנייה כללית', 'כל נושא אחר – נשמח לעזור']];
+    const cta = `<div class="rq-cta">
+      <div class="rq-cta-hero"><span class="gbadge">פנייה לצוות</span><div class="ic">${icon('msg')}</div><h2>במה אפשר לעזור?</h2><p>בחרו את סוג הפנייה – התשובה תופיע כאן, באזור האישי</p></div>
+      <div class="rq-tiles">${tiles.map(([k, ic, t, d]) => `<button class="rq-tile" data-rq-start="${k}" ${D.staff ? 'disabled' : ''}><span class="sic">${icon(ic)}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>
+      ${D.staff ? `<div class="pnote">${icon('info')} אתם בצפייה של איש צוות – כך הנבחן רואה את המסך. שליחת פנייה אפשרית רק לנבחן עצמו.</div>` : ''}
+    </div>`;
+    return `${rqForm && !D.staff ? form : cta}
+      <div class="card"><h3><span class="hic">${icon('msg')}</span> הפניות שלי</h3><p class="desc">כל פנייה נשמרת כאן, עם התשובות של הצוות.</p>${list}</div>`;
   }
   function readForm() { document.querySelectorAll('[data-rq]').forEach((el) => { rqForm[el.dataset.rq] = el.value; }); }
   async function sendRequest() {
@@ -660,12 +717,13 @@ tr:last-child td { border-bottom: none; }
   }
 
   $('main').addEventListener('click', (e) => {
-    const r = e.target.closest('[data-rq-new],[data-rq-kind],[data-rq-send],[data-rq-cancel-form],[data-rq-toggle],[data-rq-reply-send],[data-rq-cancel],[data-goto-update]');
+    const r = e.target.closest('[data-rq-new],[data-rq-start],[data-rq-kind],[data-rq-send],[data-rq-cancel-form],[data-rq-toggle],[data-rq-reply-send],[data-rq-cancel],[data-goto-update]');
     if (r) {
       e.preventDefault();
       const d = r.dataset;
       if (r.hasAttribute('data-goto-update')) { tab = 'requests'; rqForm = { kind: 'details' }; render(); return; }
       if (r.hasAttribute('data-rq-new')) { rqForm = { kind: 'details' }; return render(); }
+      if (d.rqStart) { rqForm = { kind: d.rqStart }; render(); const f = document.querySelector('.rq-new'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       if (d.rqKind) { readForm(); rqForm.kind = d.rqKind; rqForm.err = ''; return render(); }
       if (r.hasAttribute('data-rq-send')) return sendRequest();
       if (r.hasAttribute('data-rq-cancel-form')) { rqForm = null; return render(); }
