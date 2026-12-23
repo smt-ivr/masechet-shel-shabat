@@ -98,6 +98,9 @@
   .md-ic svg, .md-feat svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
   .md-feat { display:grid; grid-template-columns:auto 1fr 1.4fr auto; gap:6px; align-items:center; margin-bottom:6px; }
   .md-feat select { width:auto; }
+  .md-opts { display:grid; gap:8px; padding:12px; border:1px solid var(--border); border-radius:12px; background:#fff; }
+  .md-max { padding-right:26px; color:var(--muted); }
+  .md-max.off { opacity:.45; pointer-events:none; }
   .md-prev { position:sticky; top:10px; }
   .md-prev-box { border-radius:20px; box-shadow:0 18px 50px rgba(3,27,79,.18); overflow:hidden; }
   .hint { font-size:.8rem; color:var(--muted); margin-top:4px; }
@@ -278,7 +281,11 @@
                   <button type="button" class="secondary" id="mdAddFeat"><i class="fa fa-plus"></i> הוספת כרטיסייה</button>
                 </div>
                 <div><label class="f" for="mdNote">הערה מודגשת (לא חובה)</label><input id="mdNote" maxlength="240"></div>
-                <label class="check"><input type="checkbox" id="mdEmail"> כפתור "שלחו לי את ההודעה למייל" (כל משתמש יכול פעם אחת)</label>
+                <div class="md-opts">
+                  <label class="check"><input type="checkbox" id="mdReplies" checked> אפשר להשיב להודעה</label>
+                  <label class="check"><input type="checkbox" id="mdEmail"> כפתור "שלחו לי את ההודעה למייל"</label>
+                  <label class="check md-max" id="mdMaxRow">כל משתמש יכול לשלוח <input id="mdEmailMax" type="number" min="1" max="10" value="1" class="ltr" style="width:64px; margin:0 6px"> פעמים</label>
+                </div>
               </div>
               <div class="md-prev"><div class="hint" style="margin:0 0 6px">תצוגה מקדימה – כך המשתמשים יראו את ההודעה</div><div class="md-prev-box" id="mdPreview"></div></div>
             </div>
@@ -1111,9 +1118,11 @@ let md = { color: 'navy', icon: 'msg', feats: [] };
 function mdOpts(sel) { return Object.entries(MsDesign.ICONS).filter(([k]) => k !== 'copy').map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${v[0]}</option>`).join(''); }
 function mdCollect() {
   return { color: md.color, icon: md.icon, badge: $('mdBadge').value.trim(), sub: $('mdSub').value.trim(), note: $('mdNote').value.trim(), email: $('mdEmail').checked,
+    email_max: Math.min(Math.max(Number($('mdEmailMax').value) || 1, 1), 10), replies: $('mdReplies').checked,
     feats: md.feats.filter((f) => f.t || f.d) };
 }
 function mdPreview() {
+  $('mdMaxRow').classList.toggle('off', !$('mdEmail').checked);
   $('mdPreview').innerHTML = MsDesign.card({ title: $('mTitle').value || 'כותרת ההודעה', body: $('mBody').value, important: $('mImportant').checked,
     link_url: $('mLink').value.trim(), link_text: $('mLinkText').value.trim(), design: mdCollect() }, { preview: true });
 }
@@ -1131,6 +1140,7 @@ function mdSet(d) {
   d = d || {};
   md = { color: d.color || 'navy', icon: d.icon || 'msg', feats: (d.feats || []).map((f) => ({ icon: f.icon || 'star', t: f.t || '', d: f.d || '' })) };
   $('mdBadge').value = d.badge || ''; $('mdSub').value = d.sub || ''; $('mdNote').value = d.note || ''; $('mdEmail').checked = !!d.email;
+  $('mdEmailMax').value = String(d.email_max || 1); $('mdReplies').checked = d.replies !== false;
   mdPaint();
 }
 $('mdColors').addEventListener('click', (e) => { const b = e.target.closest('[data-mdc]'); if (b) { md.color = b.dataset.mdc; mdPaint(); } });
@@ -1140,7 +1150,8 @@ $('mdFeats').addEventListener('click', (e) => { const b = e.target.closest('[dat
 $('mdFeats').addEventListener('input', (e) => { const r = e.target.closest('[data-i]'); if (r && e.target.dataset.ff) { md.feats[Number(r.dataset.i)][e.target.dataset.ff] = e.target.value; mdPreview(); } });
 $('mdFeats').addEventListener('change', (e) => { const r = e.target.closest('[data-i]'); if (r && e.target.dataset.ff) { md.feats[Number(r.dataset.i)][e.target.dataset.ff] = e.target.value; mdPreview(); } });
 ['mTitle', 'mBody', 'mLink', 'mLinkText', 'mdBadge', 'mdSub', 'mdNote'].forEach((id) => $(id).addEventListener('input', mdPreview));
-['mImportant', 'mdEmail'].forEach((id) => $(id).addEventListener('change', mdPreview));
+['mImportant', 'mdEmail', 'mdReplies'].forEach((id) => $(id).addEventListener('change', mdPreview));
+$('mdEmailMax').addEventListener('input', mdPreview);
 mdSet(null);
 
 let editMsgId = null;

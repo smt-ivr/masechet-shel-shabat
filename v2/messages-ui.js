@@ -87,6 +87,7 @@
   }
 
   function replyBox(m) {
+    if (!MsDesign.normalize(m).replies) return '';
     return `<div class="msm-reply"><textarea data-reply-for="${m.id}" placeholder="כתבו תשובה…" maxlength="2000"></textarea>
       <button type="button" class="msm-btn sec" data-send-reply="${m.id}">↩ שלח</button></div>`;
   }
@@ -169,12 +170,22 @@
     try {
       const d = await call('POST', `messages/${id}/email`);
       const m = messages.find((x) => x.id === id);
-      if (m) { m.emailed_at = d.emailed_at; m.emailed_to = d.to; }
+      if (m) { m.emailed_at = d.emailed_at; m.emailed_to = d.to; m.email_count = d.email_count; }
+      const left = (d.email_max || 1) - (d.email_count || 1);
       document.querySelectorAll(`[data-msd-email="${id}"]`).forEach((x) => {
-        x.className = 'msd-mini done';
-        x.innerHTML = `${MsDesign.svg('check')} נשלח ל-${esc(d.to)}`;
-        if (x.nextElementSibling && x.nextElementSibling.tagName === 'SMALL') x.nextElementSibling.remove();
+        const small = x.nextElementSibling && x.nextElementSibling.tagName === 'SMALL' ? x.nextElementSibling : null;
+        if (left > 0) {
+          x.disabled = false;
+          x.innerHTML = `${MsDesign.svg('mail')} שלחו לי שוב למייל`;
+          if (small) small.textContent = `נשלח ל-${d.to} · נשארו ${left} מתוך ${d.email_max}`;
+        } else {
+          x.className = 'msd-mini done';
+          x.disabled = true;
+          x.innerHTML = `${MsDesign.svg('check')} נשלח ל-${esc(d.to)}`;
+          if (small) small.remove();
+        }
       });
+      return;
     } catch (err) {
       b.disabled = false;
       b.innerHTML = html;

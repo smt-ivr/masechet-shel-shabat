@@ -55,6 +55,7 @@
       color: COLORS[d.color] ? d.color : (m.important ? 'gold' : 'navy'),
       icon: ICONS[d.icon] ? d.icon : (m.important ? 'bell' : 'msg'),
       badge: d.badge || '', sub: d.sub || '', note: d.note || '', email: !!d.email,
+      email_max: Math.min(Math.max(parseInt(d.email_max, 10) || 1, 1), 10), replies: d.replies !== false,
       feats: Array.isArray(d.feats) ? d.feats.filter((f) => f && (f.t || f.d)) : [],
     };
   }
@@ -118,10 +119,12 @@
     const u = safeUrl(m.link_url);
     const heroBg = `background: radial-gradient(circle at 15% 0%, ${c[2]} 0%, transparent 55%), radial-gradient(circle at 100% 100%, ${c[3]} 0%, transparent 50%), linear-gradient(135deg, ${c[0]} 0%, ${c[1]} 60%, ${c[2]} 100%)`;
     const featBg = `background: linear-gradient(135deg, ${c[1]}, ${c[2]})`;
+    const sent = Number(m.email_count) || (m.emailed_at ? 1 : 0);
+    const left = d.email_max - sent;
     const emailBtn = d.email && (opts.emailable || opts.preview)
-      ? (m.emailed_at
+      ? (left <= 0
         ? `<button type="button" class="msd-mini done" disabled>${svg('check')} נשלח למייל${m.emailed_to ? ' ' + esc(m.emailed_to) : ''}</button>`
-        : `<button type="button" class="msd-mini" data-msd-email="${esc(m.id || '')}">${svg('mail')} שלחו לי את ההודעה למייל</button><small>אפשר פעם אחת</small>`)
+        : `<button type="button" class="msd-mini" data-msd-email="${esc(m.id || '')}">${svg('mail')} ${sent ? 'שלחו לי שוב למייל' : 'שלחו לי את ההודעה למייל'}</button><small>${d.email_max === 1 ? 'אפשר פעם אחת' : `נשארו ${left} מתוך ${d.email_max}`}</small>`)
       : '';
     return `<div class="msd${opts.inline ? ' inline' : ''}">
       <div class="msd-hero" style="${heroBg}">

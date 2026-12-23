@@ -8,6 +8,7 @@
 import v2Index from './v2/index.html';
 import v2Style from './v2/style.css';
 import v2SmtPng from './v2/smt.png';
+import MSG_ICONS from './api/msg-icons.js';
 import v2ApiYemot from './v2/api-yemot.js';
 import v2ApiNedarim from './v2/api-nedarim.js';
 import v2ExamsManager from './v2/exams-manager.js';
@@ -106,6 +107,12 @@ export default {
     // האזור האישי לנבחנים – חיבור נפרד מהצוות
     if (path.startsWith('/masechet/api/student/')) {
       return handleStudent(request, env, ctx, path.slice('/masechet/api/student/'.length));
+    }
+    // אייקוני ההודעות כתמונות (למיילים)
+    const mi = path.match(/^\/masechet\/mi\/([a-z]+)\.png$/);
+    if (mi && MSG_ICONS[mi[1]]) {
+      const bin = Uint8Array.from(atob(MSG_ICONS[mi[1]]), (c) => c.charCodeAt(0));
+      return new Response(bin, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800' } });
     }
     if (path === '/masechet/personal' || path === '/masechet/personal/' || path === '/masechet/my') {
       return new Response(personalPage, {

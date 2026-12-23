@@ -468,6 +468,22 @@ const MIGRATIONS = [
        WHERE message_id IN (SELECT id FROM ms_messages WHERE theme = 'promo' AND title = 'חדש: האזור האישי לנבחנים')`,
     ],
   },
+  {
+    // כמה פעמים כל נמען שלח לעצמו הודעה למייל + חסימת נבחנים מהאזור האישי
+    version: 20,
+    name: 'message_email_count_student_blocks',
+    sql: [
+      `ALTER TABLE ms_message_recipients ADD COLUMN email_count INTEGER NOT NULL DEFAULT 0`,
+      `UPDATE ms_message_recipients SET email_count = 1 WHERE emailed_at IS NOT NULL`,
+      `CREATE TABLE IF NOT EXISTS ms_student_blocks (
+        zeout TEXT PRIMARY KEY,
+        name TEXT,
+        reason TEXT,
+        created_by_name TEXT,
+        created_at TEXT NOT NULL
+      )`,
+    ],
+  },
 ];
 
 let ready = null;

@@ -10,7 +10,7 @@
 import { badRequest, notFound, readJson, str, json, israelNow } from './http.js';
 import { logAction, siteOf } from './audit.js';
 import { getConfig } from './settings.js';
-import { sendMail, mailReady, validEmail } from './mail.js';
+import { sendMail, mailReady, validEmail, renderDesignedMail, sendHtmlMail } from './mail.js';
 
 const SITES = ['new', 'old', 'both'];
 const SITE_NAMES = { new: 'אתר חדש', old: 'אתר ישן', both: 'שני האתרים' };
@@ -25,6 +25,7 @@ function cleanDesign(d) {
     color: D_COLORS.includes(d.color) ? d.color : 'navy',
     icon: D_ICONS.includes(d.icon) ? d.icon : 'msg',
     badge: t(d.badge, 30), sub: t(d.sub, 140), note: t(d.note, 240), email: !!d.email,
+    email_max: Math.min(Math.max(parseInt(d.email_max, 10) || 1, 1), 10), replies: d.replies !== false,
     feats: (Array.isArray(d.feats) ? d.feats : []).slice(0, 8)
       .map((f) => ({ icon: D_ICONS.includes(f?.icon) ? f.icon : 'star', t: t(f?.t, 50), d: t(f?.d, 120) })).filter((f) => f.t || f.d),
   };
@@ -162,7 +163,7 @@ export async function messageDetails(env, id) {
   const m = await env.DB.prepare('SELECT * FROM ms_messages WHERE id = ?').bind(id).first();
   if (!m) throw notFound('ההודעה לא נמצאה');
   const { results } = await env.DB.prepare(
-    `SELECT r.account_id, COALESCE(a.display_name, '(משתמש שנמחק)') AS name, r.seen_at, r.seen_site, r.read_at, r.read_site
+    `SELECT r.account_id, COALESCE(a.display_name, '(משתמש שנמחק)') AS name, r.seen_at, r.seen_site, r.read_at, r.read_site, r.emailed_at, r.emailed_to, r.email_count
      FROM ms_message_recipients r LEFT JOIN ms_accounts a ON a.id = r.account_id
      WHERE r.message_id = ? ORDER BY (r.read_at IS NULL), a.display_name`,
   ).bind(id).all();
@@ -211,7 +212,7 @@ export async function myMessages(request, env, ctx) {
   const url = new URL(request.url);
   const site = url.searchParams.get('site') === 'old' ? 'old' : 'new';
   const { results } = await env.DB.prepare(
-    `SELECT m.id, m.title, m.body, m.important, m.read_delay, m.created_at, m.created_by_name, m.theme, m.link_url, m.link_text, m.design, r.seen_at, r.read_at, r.emailed_at, r.emailed_to
+    `SELECT m.id, m.title, m.body, m.important, m.read_delay, m.created_at, m.created_by_name, m.theme, m.link_url, m.link_text, m.design, r.seen_at, r.read_at, r.emailed_at, r.emailed_to, r.email_count
      FROM ms_message_recipients r JOIN ms_messages m ON m.id = r.message_id
      WHERE r.account_id = ? AND m.target_site IN (?, 'both')
      ORDER BY (r.read_at IS NULL) DESC, m.id DESC LIMIT 50`,
@@ -256,9 +257,10 @@ export async function userReply(request, env, ctx, id) {
   const body = String(b.body ?? '').trim().slice(0, 2000);
   if (!body) throw badRequest('כתבו תשובה');
   const r = await env.DB.prepare(
-    'SELECT m.title FROM ms_message_recipients r JOIN ms_messages m ON m.id = r.message_id WHERE r.message_id = ? AND r.account_id = ?',
+    'SELECT m.title, m.design FROM ms_message_recipients r JOIN ms_messages m ON m.id = r.message_id WHERE r.message_id = ? AND r.account_id = ?',
   ).bind(id, ctx.account.id).first();
   if (!r) throw notFound('ההודעה לא נמצאה');
+  try { if (JSON.parse(r.design || '{}').replies === false) throw badRequest('אי אפשר להשיב להודעה הזו'); } catch (e) { if (e.status) throw e; }
   const now = israelNow();
   const site = siteOf(request);
   await env.DB.batch([
@@ -301,33 +303,32 @@ async function notifyAdmins(env, { title, from, body, site }) {
 // ===== "שלחו לי את ההודעה למייל" – רק אם המנהל אפשר זאת בהודעה, ופעם אחת לכל נמען =====
 export async function emailMessage(request, env, ctx, id) {
   const row = await env.DB.prepare(
-    `SELECT m.*, r.emailed_at FROM ms_message_recipients r JOIN ms_messages m ON m.id = r.message_id WHERE r.message_id = ? AND r.account_id = ?`,
+    `SELECT m.*, r.emailed_at, r.email_count FROM ms_message_recipients r JOIN ms_messages m ON m.id = r.message_id WHERE r.message_id = ? AND r.account_id = ?`,
   ).bind(id, ctx.account.id).first();
   if (!row) throw notFound('ההודעה לא נמצאה');
   let d = {};
   try { d = JSON.parse(row.design || '{}') || {}; } catch { d = {}; }
   if (!d.email) throw badRequest('אי אפשר לשלוח את ההודעה הזו למייל');
-  if (row.emailed_at) throw badRequest('ההודעה כבר נשלחה אליכם למייל');
+  const max = Math.min(Math.max(parseInt(d.email_max, 10) || 1, 1), 10);
+  if ((row.email_count || 0) >= max) throw badRequest(max === 1 ? 'ההודעה כבר נשלחה אליכם למייל' : `ההודעה כבר נשלחה אליכם ${max} פעמים`);
   const to = String(ctx.account.email || '').trim().toLowerCase();
   if (!validEmail(to)) throw badRequest('אין כתובת מייל בחשבון שלכם. פנו למנהל המערכת');
   const cfg = await getConfig(env);
   if (!mailReady(cfg)) throw badRequest('שליחת מיילים עדיין לא הוגדרה במערכת');
   // סימון לפני השליחה – כדי שלחיצה כפולה לא תשלח פעמיים
-  const lock = await env.DB.prepare('UPDATE ms_message_recipients SET emailed_at = ?, emailed_to = ? WHERE message_id = ? AND account_id = ? AND emailed_at IS NULL')
-    .bind(israelNow(), to, id, ctx.account.id).run();
+  const lock = await env.DB.prepare('UPDATE ms_message_recipients SET emailed_at = ?, emailed_to = ?, email_count = email_count + 1 WHERE message_id = ? AND account_id = ? AND email_count < ?')
+    .bind(israelNow(), to, id, ctx.account.id, max).run();
   if (!lock.meta.changes) throw badRequest('ההודעה כבר נשלחה אליכם למייל');
   const url = /^https?:\/\//.test(row.link_url || '') ? row.link_url : null;
   try {
-    await sendMail(cfg, {
-      to, subject: row.title, title: row.title, preheader: d.sub || '',
-      paragraphs: [d.sub, row.body, ...(d.feats || []).map((f) => `• ${f.t}${f.d ? ' – ' + f.d : ''}`).join('\n') || null, d.note],
-      button: url ? { label: row.link_text || 'לפרטים', url } : null,
-      note: url ? `הקישור: ${url}` : null,
-    });
+    const siteBase = new URL(request.url).origin;
+    const html = renderDesignedMail({ title: row.title, body: row.body, design: d, url, linkText: row.link_text, siteBase });
+    const text = [row.title, d.sub, row.body, ...(d.feats || []).map((f) => `• ${f.t}${f.d ? ' – ' + f.d : ''}`), d.note, url ? `${row.link_text || 'לפרטים'}: ${url}` : ''].filter(Boolean).join('\n\n');
+    await sendHtmlMail(cfg, { to, subject: row.title, html, text });
   } catch (e) {
-    await env.DB.prepare('UPDATE ms_message_recipients SET emailed_at = NULL, emailed_to = NULL WHERE message_id = ? AND account_id = ?').bind(id, ctx.account.id).run();
+    await env.DB.prepare('UPDATE ms_message_recipients SET email_count = MAX(email_count - 1, 0), emailed_at = CASE WHEN email_count <= 1 THEN NULL ELSE emailed_at END WHERE message_id = ? AND account_id = ?').bind(id, ctx.account.id).run();
     throw e;
   }
   await logAction(env, request, ctx, { kind: 'auth', action: 'שליחת הודעה למייל', target: row.title, details: { מייל: to } });
-  return json({ sent: true, to, emailed_at: israelNow() });
+  return json({ sent: true, to, emailed_at: israelNow(), email_count: (row.email_count || 0) + 1, email_max: max });
 }
