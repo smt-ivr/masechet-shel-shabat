@@ -23,7 +23,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font-family: 'Heebo', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 15.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+body { -webkit-touch-callout: none; font-family: 'Heebo', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 15.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 .hidden { display: none !important; }
@@ -34,8 +34,11 @@ svg.i { width: 1.15em; height: 1.15em; vertical-align: -.2em; flex-shrink: 0; fi
   background: radial-gradient(1200px 600px at 90% -10%, #2a56b8 0%, transparent 60%), linear-gradient(160deg, #0f2659 0%, #14306b 55%, #1b3f8c 100%); }
 .login-box { width: 100%; max-width: 410px; }
 .brand { text-align: center; color: #fff; margin-bottom: 22px; }
-.brand img { height: 58px; background: #fff; border-radius: 16px; padding: 8px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
-.brand h1 { margin: 16px 0 2px; font-size: 1.65rem; font-weight: 800; letter-spacing: -.01em; }
+.brand h1 { margin: 0 0 2px; font-size: 1.65rem; font-weight: 800; letter-spacing: -.01em; }
+/* הלוגו – בפינה, כרקע (לא תמונה שאפשר לפתוח או לגרור) */
+.logo { background: url('/masechet/smt.png') center / contain no-repeat; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.login { position: relative; }
+.login .logo { position: absolute; top: 16px; right: 16px; width: 92px; height: 40px; background-color: #fff; background-origin: content-box; padding: 6px 10px; border-radius: 12px; box-sizing: content-box; opacity: .95; }
 .brand p { margin: 0; color: #c9d5f3; }
 .lcard { background: #fff; border-radius: 22px; padding: 28px 24px 24px; box-shadow: 0 30px 80px rgba(0,0,0,.28); }
 .lcard h2 { margin: 0 0 4px; font-size: 1.2rem; }
@@ -68,7 +71,7 @@ svg.i { width: 1.15em; height: 1.15em; vertical-align: -.2em; flex-shrink: 0; fi
 /* ===== מסך ראשי ===== */
 .top { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.92); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
 .top-in { max-width: 1080px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
-.top img { height: 34px; }
+.top .logo { width: 62px; height: 34px; flex-shrink: 0; }
 .top .t { font-weight: 700; line-height: 1.15; }
 .top .t small { display: block; color: var(--muted); font-weight: 500; font-size: .78rem; }
 .top .sp { flex: 1; }
@@ -206,9 +209,9 @@ tr:last-child td { border-bottom: none; }
 
 <!-- ===== כניסה ===== -->
 <section id="login" class="login hidden">
+  <div class="logo" aria-hidden="true"></div>
   <div class="login-box">
     <div class="brand">
-      <img src="/masechet/smt.png" alt="">
       <h1>האזור האישי</h1>
       <p>מסכת של שבת – הציונים, המבחנים והזכיות שלכם</p>
     </div>
@@ -257,7 +260,7 @@ tr:last-child td { border-bottom: none; }
 <section id="app" class="hidden">
   <header class="top">
     <div class="top-in">
-      <img src="/masechet/smt.png" alt="">
+      <div class="logo" aria-hidden="true"></div>
       <div class="t">מסכת של שבת<small>האזור האישי</small></div>
       <div class="sp"></div>
       <div class="chip-user"><div class="av" id="uAv"></div><span class="nm" id="uName"></span></div>
@@ -273,6 +276,9 @@ tr:last-child td { border-bottom: none; }
 (function () {
   'use strict';
   const API = '/masechet/api/student/';
+  // חסימת קליק ימני וגרירה (חוץ משדות ההקלדה)
+  document.addEventListener('contextmenu', (e) => { if (!e.target.closest('input, textarea')) e.preventDefault(); });
+  document.addEventListener('dragstart', (e) => e.preventDefault());
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (n, extra) => `<svg class="i"${extra ? ' ' + extra : ''}><use href="#i-${n}"/></svg>`;
