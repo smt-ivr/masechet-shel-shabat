@@ -23,7 +23,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { -webkit-touch-callout: none; font-family: 'Heebo', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 15.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+body { font-family: 'Heebo', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 15.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 .hidden { display: none !important; }
@@ -38,7 +38,7 @@ svg.i { width: 1.15em; height: 1.15em; vertical-align: -.2em; flex-shrink: 0; fi
 /* הלוגו – בפינה, כרקע (לא תמונה שאפשר לפתוח או לגרור) */
 .logo { background: url('/masechet/smt.png') center / contain no-repeat; pointer-events: none; -webkit-user-select: none; user-select: none; }
 .login { position: relative; }
-.login .logo { position: absolute; top: 16px; right: 16px; width: 92px; height: 40px; background-color: #fff; background-origin: content-box; padding: 6px 10px; border-radius: 12px; box-sizing: content-box; opacity: .95; }
+.login .logo { position: absolute; top: 18px; right: 20px; width: 96px; height: 42px; filter: brightness(0) invert(1); opacity: .9; }
 .brand p { margin: 0; color: #c9d5f3; }
 .lcard { background: #fff; border-radius: 22px; padding: 28px 24px 24px; box-shadow: 0 30px 80px rgba(0,0,0,.28); }
 .lcard h2 { margin: 0 0 4px; font-size: 1.2rem; }
@@ -276,9 +276,6 @@ tr:last-child td { border-bottom: none; }
 (function () {
   'use strict';
   const API = '/masechet/api/student/';
-  // חסימת קליק ימני וגרירה (חוץ משדות ההקלדה)
-  document.addEventListener('contextmenu', (e) => { if (!e.target.closest('input, textarea')) e.preventDefault(); });
-  document.addEventListener('dragstart', (e) => e.preventDefault());
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (n, extra) => `<svg class="i"${extra ? ' ' + extra : ''}><use href="#i-${n}"/></svg>`;
