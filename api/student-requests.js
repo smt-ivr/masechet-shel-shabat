@@ -168,10 +168,15 @@ export async function staffRequests(request, env, ctx, sub) {
     return json({ open: r.open || 0, unread: r.unread || 0 });
   }
   if (sub === 'student-requests' && m === 'GET') {
-    const f = new URL(request.url).searchParams.get('status') || 'active';
-    const where = f === 'all' ? '1=1' : f === 'active' ? "status IN ('open','answered')" : 'status = ?';
-    const st = env.DB.prepare(`SELECT * FROM ms_student_requests WHERE ${where} ORDER BY (status = 'open') DESC, updated_at DESC LIMIT 200`);
-    const { results } = await (['active', 'all'].includes(f) ? st : st.bind(f)).all();
+    const sp = new URL(request.url).searchParams;
+    const f = sp.get('status') || 'active';
+    const z = normId(sp.get('zeout') || '');
+    const conds = [], args = [];
+    if (f === 'active') conds.push("status IN ('open','answered')");
+    else if (f !== 'all') { conds.push('status = ?'); args.push(f); }
+    if (z) { conds.push('zeout = ?'); args.push(z); }
+    const st = env.DB.prepare(`SELECT * FROM ms_student_requests ${conds.length ? 'WHERE ' + conds.join(' AND ') : ''} ORDER BY (status = 'open') DESC, updated_at DESC LIMIT 300`);
+    const { results } = await (args.length ? st.bind(...args) : st).all();
     const msgs = await msgsFor(env, results.map((r) => r.id));
     const c = await env.DB.prepare('SELECT status, COUNT(*) n FROM ms_student_requests GROUP BY status').all();
     return json({ requests: results.map((r) => shape(r, msgs, true)), counts: Object.fromEntries(c.results.map((x) => [x.status, x.n])), kinds: KINDS, statuses: STATUSES });

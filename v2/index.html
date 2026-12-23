@@ -101,10 +101,6 @@
             <a id="adminPanelBtn" href="/masechet/admin" target="_blank" rel="noopener" class="btn btn-secondary" title="ניהול משתמשים, הגדרות ויומנים" style="display: none;">
                 <i class="fa fa-users"></i> ניהול
             </a>
-            <button id="msReqBtn" type="button" class="btn btn-secondary" title="פניות מהאזור האישי של הנבחנים" style="position: relative;">
-                <i class="fa fa-inbox"></i> פניות
-                <span id="msReqBadge" class="ms-msg-badge" style="display: none;"></span>
-            </button>
             <button id="openSettingsBtn" class="btn btn-primary" title="פרטי חיבור">
                 <i class="fa fa-user-circle"></i> אזור אישי
                 <span id="msMsgBadge" class="ms-msg-badge" style="display: none;" aria-label="הודעות שלא נקראו"></span>
@@ -190,6 +186,10 @@
                     </button>
                     <button class="main-nav-btn" data-target="view-clients">
                         <i class="fa fa-users"></i> ניהול לקוחות
+                    </button>
+                    <button class="main-nav-btn" data-target="view-requests">
+                        <i class="fa fa-inbox"></i> פניות נבחנים
+                        <span id="msReqBadge" class="ms-nav-badge" style="display: none;"></span>
                     </button>
                 </div>
                 
@@ -324,6 +324,7 @@
                     </table>
                 </div>
             </div>
+            <div id="view-requests" class="app-view"></div>
         </div>
     </main>
 
@@ -361,6 +362,7 @@
                 <button class="tab-btn" data-tab="zchuyot"><i class="fa fa-gift"></i> זכיות</button>
                 <button class="tab-btn" data-tab="transactions"><i class="fa fa-shopping-cart"></i> עסקאות</button>
                 <button class="tab-btn" data-tab="siruvim"><i class="fa fa-ban"></i> סירובים</button>
+                <button class="tab-btn" data-tab="requests"><i class="fa fa-inbox"></i> פניות <span id="cardReqCount" class="ms-nav-badge" style="display: none;"></span></button>
             </div>
             <div class="modal-body crm-body">
                 <div id="tab-personal" class="tab-content active">
@@ -514,6 +516,7 @@
                     <div id="transactionsListContainer" class="data-list"></div>
                 </div>
 
+                <div id="tab-requests" class="tab-content"></div>
                 <div id="tab-siruvim" class="tab-content">
                     <div class="summary-bar" style="background: #fff3cd; border-color: #ffeeba;">
                         <div class="summary-item">

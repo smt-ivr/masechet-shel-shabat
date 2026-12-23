@@ -23,7 +23,7 @@
         { sel: '[onclick*="prikTlush"]', perms: ['nedarim_unload'] },
         { sel: 'a[href="/masechet/old/"]', perms: ['old_site'] },
         { sel: '#openPersonalAreaBtn', perms: ['clients_view'] },
-        { sel: '#msReqBtn', perms: ['clients_view'] },
+        { sel: '.main-nav-btn[data-target="view-requests"]', perms: ['clients_view'], noHide: true },
         { sel: '.lot-need-manage', perms: ['lottery_manage'] },
         { sel: '.lot-need-charge', perms: ['lottery_load'] },
         { sel: '#msBulkBar [data-act="status"]', perms: ['clients_status'] },

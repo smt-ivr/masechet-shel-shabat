@@ -363,3 +363,6 @@ tbody tr:hover { background-color: #f1f4fb; cursor: pointer; }
     .data-card-grid { grid-template-columns: 1fr !important; }
     .settings-grid { grid-template-columns: 1fr !important; }
 }
+
+/* מונה על לשונית (פניות נבחנים) */
+.ms-nav-badge { display: inline-block; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #dc3545; color: #fff; font-size: .72rem; font-weight: 700; line-height: 20px; text-align: center; }
