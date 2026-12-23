@@ -333,6 +333,59 @@ const MIGRATIONS = [
     name: 'session_limited_dismissed',
     sql: [`ALTER TABLE ms_sessions ADD COLUMN limited_dismissed INTEGER`],
   },
+  {
+    // האזור האישי לנבחנים: חיבורים, יומן כניסות, והמבחנים הקודמים שנקלטו מימות
+    version: 14,
+    name: 'student_area',
+    sql: [
+      `CREATE TABLE IF NOT EXISTS ms_student_sessions (
+        token_hash TEXT PRIMARY KEY,
+        zeout TEXT NOT NULL,
+        ip TEXT,
+        user_agent TEXT,
+        nedarim_client_id TEXT,
+        created_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        last_seen TEXT
+      )`,
+      `CREATE INDEX IF NOT EXISTS ms_student_sessions_zeout ON ms_student_sessions(zeout)`,
+      `CREATE TABLE IF NOT EXISTS ms_student_logins (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        created_at TEXT NOT NULL,
+        zeout TEXT,
+        success INTEGER NOT NULL,
+        reason TEXT,
+        ip TEXT,
+        user_agent TEXT
+      )`,
+      `CREATE INDEX IF NOT EXISTS ms_student_logins_ip ON ms_student_logins(ip, created_at)`,
+      `CREATE INDEX IF NOT EXISTS ms_student_logins_zeout ON ms_student_logins(zeout, created_at)`,
+      `CREATE TABLE IF NOT EXISTS ms_exam_archive (
+        path TEXT PRIMARY KEY,
+        name TEXT,
+        number INTEGER,
+        title TEXT,
+        questions INTEGER,
+        correct TEXT,
+        participants INTEGER,
+        avg_score INTEGER,
+        synced_at TEXT,
+        ok INTEGER NOT NULL DEFAULT 0
+      )`,
+      `CREATE TABLE IF NOT EXISTS ms_exam_results (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        exam_path TEXT NOT NULL,
+        zeout TEXT NOT NULL,
+        date TEXT,
+        time TEXT,
+        score INTEGER,
+        points TEXT,
+        answers TEXT
+      )`,
+      `CREATE INDEX IF NOT EXISTS ms_exam_results_zeout ON ms_exam_results(zeout)`,
+      `CREATE INDEX IF NOT EXISTS ms_exam_results_exam ON ms_exam_results(exam_path)`,
+    ],
+  },
 ];
 
 let ready = null;

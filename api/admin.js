@@ -2,6 +2,7 @@
 //  admin.js — ניהול (מנהל בלבד): משתמשים, הגדרות, יומן כניסות, יומן פעולות, מייל פתיחה
 //  כל פעולת ניהול נרשמת ביומן הפעולות.
 // ============================================================
+import { handleStudentAdmin } from './student.js';
 import { badRequest, conflict, notFound, readJson, str, json, israelNow } from './http.js';
 import { passwordKey, normalizeEmail, requireAdmin } from './auth.js';
 import { getConfig, publicSettings, updateSettings, fillTemplate } from './settings.js';
@@ -381,6 +382,7 @@ async function overview(env) {
 export async function handleAdmin(request, env, ctx, sub, url) {
   requireAdmin(ctx);
   const m = request.method;
+  if (sub === 'students' || sub.startsWith('students/')) return handleStudentAdmin(request, env, ctx, sub);
   const idMatch = sub.match(/^accounts\/(\d+)(\/welcome)?$/);
 
   if (sub === 'accounts' && m === 'GET') return listAccounts(env);

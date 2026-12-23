@@ -31,6 +31,8 @@ import v2SettingsManager from './v2/settings-manager.js';
 
 // ----- API של האתר -----
 import { handleApi } from './api/router.js';
+import { handleStudent } from './api/student.js';
+import personalPage from './v2/personal.html';
 import { hasPagePermission } from './api/auth.js';
 import { ensureSchema } from './api/schema.js';
 import { getConfig } from './api/settings.js';
@@ -97,6 +99,15 @@ export default {
     const redirect = (to) => Response.redirect(url.origin + to, 301);
 
     // API של האתר (כניסה, ניהול, ופניות לימות / נדרים דרך השרת)
+    // האזור האישי לנבחנים – חיבור נפרד מהצוות
+    if (path.startsWith('/masechet/api/student/')) {
+      return handleStudent(request, env, ctx, path.slice('/masechet/api/student/'.length));
+    }
+    if (path === '/masechet/personal' || path === '/masechet/personal/' || path === '/masechet/my') {
+      return new Response(personalPage, {
+        headers: { 'Content-Type': HTML, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'X-Frame-Options': 'DENY' },
+      });
+    }
     if (path.startsWith('/masechet/api/')) {
       return handleApi(request, env, path.slice('/masechet/api/'.length));
     }

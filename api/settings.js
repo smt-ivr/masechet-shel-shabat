@@ -71,6 +71,13 @@ const FIELDS = {
   limited_notice_sites: [10, false],
   no_perm_mode: [10, false],
   no_perm_text: [300, false],
+  student_enabled: [1, false],
+  student_closed_text: [300, false],
+  student_login: [10, false],
+  student_notice: [600, false],
+  student_show_answers: [1, false],
+  student_show_card: [1, false],
+  student_pass_score: [3, false],
   yemot_paths: [20000, false],
   client_statuses: [2000, false],
   webhook_config: [8000, false],
@@ -89,6 +96,13 @@ const DEFAULTS = {
   limited_notice_sites: 'both',
   no_perm_mode: 'disable',
   no_perm_text: 'אין לכם הרשאה ל{פעולה}',
+  student_enabled: '1',
+  student_closed_text: 'האזור האישי סגור כרגע. נסו שוב מאוחר יותר',
+  student_login: 'phone4',
+  student_notice: '',
+  student_show_answers: '1',
+  student_show_card: '1',
+  student_pass_score: '80',
   yemot_paths: JSON.stringify(DEFAULT_PATHS),
   client_statuses: JSON.stringify(DEFAULT_STATUSES),
   announcement_text: 'הפיתוח של האתר החדש הושלם! אין צורך להשתמש יותר באתר הישן',
@@ -117,6 +131,10 @@ export async function getConfig(env) {
   if (!['reload', 'tab', 'login', 'never'].includes(values.limited_notice_dismiss)) values.limited_notice_dismiss = 'tab';
   if (!['both', 'new', 'old'].includes(values.limited_notice_sites)) values.limited_notice_sites = 'both';
   if (!['disable', 'hide'].includes(values.no_perm_mode)) values.no_perm_mode = 'disable';
+  values.student_enabled = values.student_enabled === '1';
+  values.student_show_answers = values.student_show_answers === '1';
+  values.student_show_card = values.student_show_card === '1';
+  if (!['phone4', 'password', 'either'].includes(values.student_login)) values.student_login = 'phone4';
   cache = { at: Date.now(), values };
   return values;
 }
@@ -146,6 +164,9 @@ const LABELS = {
   limited_notice_enabled: 'הודעה על כניסה מוגבלת', limited_notice_text: 'טקסט ההודעה על כניסה מוגבלת',
   limited_notice_button_on: 'כפתור התחברות בהודעה', limited_notice_button: 'טקסט כפתור ההתחברות', limited_notice_dismiss: 'סגירת ההודעה',
   limited_notice_sites: 'באיזה אתר מוצגת ההודעה', no_perm_mode: 'כפתורים ללא הרשאה', no_perm_text: 'הודעה על פעולה ללא הרשאה',
+  student_enabled: 'האזור האישי לנבחנים', student_closed_text: 'הודעה כשהאזור האישי סגור', student_login: 'כניסה לאזור האישי',
+  student_notice: 'הודעה באזור האישי', student_show_answers: 'תשובות נכונות במבחנים קודמים', student_show_card: 'כרטיס נדרים באזור האישי',
+  student_pass_score: 'ציון עובר',
 };
 
 // מחזיר רק את מה שבאמת השתנה – לתיעוד ביומן הפעולות
@@ -157,7 +178,7 @@ export async function updateSettings(env, body) {
   const saved = Object.fromEntries(results.map((r) => [r.key, r.value]));
   for (const [k, [max, secret]] of Object.entries(FIELDS)) {
     if (body[k] === undefined) continue;
-    let v = k === 'google_enabled' || k === 'announcement_enabled' || k === 'limited_notice_enabled' || k === 'limited_notice_button_on' ? (body[k] ? '1' : '0') : String(body[k] ?? '').slice(0, max);
+    let v = k === 'google_enabled' || k === 'announcement_enabled' || k === 'limited_notice_enabled' || k === 'limited_notice_button_on' || ['student_enabled', 'student_show_answers', 'student_show_card'].includes(k) ? (body[k] ? '1' : '0') : String(body[k] ?? '').slice(0, max);
     if (k === 'yemot_paths') v = JSON.stringify(validatePaths(body[k]));
     if (k === 'client_statuses') v = JSON.stringify(validateStatuses(body[k]));
     if (k === 'webhook_config') v = JSON.stringify(body[k] && typeof body[k] === 'object' ? body[k] : {});
@@ -166,6 +187,7 @@ export async function updateSettings(env, body) {
     if (k === 'resend_api_key' && !/^re_[\w-]{10,}$/.test(v)) throw badRequest('מפתח Resend אמור להתחיל ב-re_');
     if (k === 'nedarim_mosad_id' && v && !/^\d+$/.test(v)) throw badRequest('מספר מוסד בנדרים חייב להיות מספר');
     if (k === 'site_url' && v && !/^https:\/\//.test(v)) throw badRequest('כתובת האתר חייבת להתחיל ב-https://');
+    if (k === 'student_pass_score' && !/^\d{1,3}$/.test(v)) throw badRequest('ציון עובר חייב להיות מספר בין 0 ל-100');
     const before = saved[k] !== undefined && saved[k] !== null && saved[k] !== '' ? saved[k] : DEFAULTS[k] ?? '';
     if (v === before) continue;
     stmts.push(
