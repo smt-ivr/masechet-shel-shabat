@@ -72,6 +72,7 @@
       .rqv-empty i { font-size: 2.6rem; color: #cdd4e3; display: block; margin-bottom: 10px; }
       .rqv-dh { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid #eef1f6; flex-wrap: wrap; }
       .rqv-dh .av { width: 48px; height: 48px; border-radius: 14px; font-size: 1.15rem; }
+      .rqv-del { color: #c0352b !important; } .rqv-del:hover { background: #fde8e6 !important; border-color: #f1c4c4 !important; }
       .rqv-name { color: inherit; text-decoration: none; } .rqv-name:hover { color: #1e4398; text-decoration: underline; }
       .rqv-dh h3 { margin: 0; font-size: 1.15rem; }
       .rqv-dh .sub { color: #6c757d; font-size: .86rem; margin-top: 2px; }
@@ -192,6 +193,7 @@
         <div class="acts">
           <span class="rqv-st ${r.status}" style="align-self:center">${esc(r.status_name)}</span>
           <button class="rqv-btn sm" data-act="card"><i class="fa fa-address-card-o"></i> פתיחת כרטיס לקוח</button>
+          <button class="rqv-btn sec sm rqv-del" data-act="delete" title="מחיקת הפנייה"><i class="fa fa-trash"></i></button>
         </div>
       </div>
       <div class="rqv-sec" style="border-bottom:none"><h4><i class="fa fa-tag"></i> ${esc(r.subject || r.kind_name)}</h4></div>
@@ -231,6 +233,14 @@
     const r = list.find((x) => x.id === selId);
     if (!r) return;
     if (action === 'card') { openCard(r.zeout); return; }
+    if (action === 'delete') {
+      if (!confirm(`למחוק לגמרי את הפנייה "${r.subject || r.kind_name}" של ${r.name || r.zeout}?\nהיא תימחק גם מהאזור האישי של הנבחן, ואי אפשר לשחזר`)) return;
+      busy = true;
+      try { await call('DELETE', `/${r.id}`); selId = null; await load(); refreshBadge(); }
+      catch (e) { alert(e.message); }
+      busy = false;
+      return;
+    }
     const ta = box.querySelector('[data-reply]');
     const note = ta.value.trim();
     const err = box.querySelector('[data-err]');
@@ -250,8 +260,8 @@
     box.querySelectorAll('button').forEach((b) => { b.disabled = true; });
     try {
       await call('POST', `/${r.id}/${action}`, body);
-      if (action === 'approve' && body.changes && window.globalClientsMap && window.globalClientsMap[r.zeout]) {
-        const c = window.globalClientsMap[r.zeout];
+      if (action === 'approve' && body.changes && clientsMap()[r.zeout]) {
+        const c = clientsMap()[r.zeout];
         const map = { first: 'firstName', last: 'lastName', phone1: 'phone1', phone2: 'phone2' };
         Object.entries(body.changes).forEach(([k, v]) => { c[map[k]] = v; });
       }

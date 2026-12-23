@@ -191,6 +191,15 @@ export async function staffRequests(request, env, ctx, sub) {
     const msgs = await msgsFor(env, [r.id]);
     return json({ request: shape(r, msgs, true) });
   }
+  if (!act && m === 'DELETE') {
+    requirePermission(ctx, 'clients_edit');
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM ms_student_request_msgs WHERE request_id = ?').bind(r.id),
+      env.DB.prepare('DELETE FROM ms_student_requests WHERE id = ?').bind(r.id),
+    ]);
+    await logAction(env, request, ctx, { kind: 'admin', action: 'מחיקת פנייה של נבחן', target: `${r.name || ''} (${r.zeout}) – ${r.subject || ''}`.trim(), area: 'clients' });
+    return json({ deleted: true });
+  }
   if (m !== 'POST') throw notFound('הכתובת לא נמצאה');
   if (act === 'read') {
     await env.DB.prepare('UPDATE ms_student_requests SET staff_unread = 0 WHERE id = ?').bind(r.id).run();
