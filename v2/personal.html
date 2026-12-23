@@ -482,11 +482,13 @@ tr:last-child td { border-bottom: none; }
 
   function winsTab() {
     const w = D.wins;
-    const wins = `<div class="card"><h3>${icon('trophy')} הזכיות שלי</h3>
+    const older = D.settings.show_card ? 'זכיות מלפני כן מופיעות בהיסטוריית הטעינות של כרטיס נדרים.' : '';
+    const wins = `<div class="card"><h3>${icon('trophy')} זכיות בהגרלות</h3>
+      <p class="desc">ההגרלות שנערכו במערכת ההגרלות החדשה. ${older}</p>
       ${w.length ? w.map((x) => `<div class="win"><div class="ic">${icon('trophy')}</div>
         <div class="info"><b>${esc(x.title || 'הגרלה')}</b><div style="color:var(--muted);font-size:.85rem">${esc(x.exam || '')}${x.date ? ' · ' + esc(fmtDate(x.date).split(' ')[0]) : ''}</div></div>
         <div style="text-align:left">${Number(x.amount) ? `<div class="amt">${money(x.amount)}</div>` : ''}<span class="tag" style="background:${x.loaded ? 'var(--green-soft)' : 'var(--amber-soft)'};color:${x.loaded ? 'var(--green)' : 'var(--amber)'}">${x.loaded ? 'נטען לכרטיס' : 'ממתין לטעינה'}</span></div></div>`).join('')
-        : `<div class="empty">${icon('trophy')}<p>עדיין אין זכיות. בהצלחה בהגרלה הבאה!</p></div>`}</div>`;
+        : `<div class="empty">${icon('trophy')}<p>לא נרשמו זכיות במערכת ההגרלות החדשה</p></div>`}</div>`;
     if (!D.settings.show_card) return wins;
     let card;
     if (!cardData) card = `<div class="card"><h3>${icon('card')} כרטיס נדרים</h3><div style="padding:20px 0;display:grid;place-items:center"><div class="spin dark"></div></div></div>`;
