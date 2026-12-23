@@ -22,6 +22,7 @@ import v2TableManager from './v2/table-manager.js';
 import v2ClientCard from './v2/client-card.js';
 import v2Session from './v2/session.js';
 import v2MessagesUi from './v2/messages-ui.js';
+import v2StudentRequestsUi from './v2/student-requests-ui.js';
 import v2NetFreeWatch from './v2/netfree-watch.js';
 import v2PermGuard from './v2/perm-guard.js';
 import v2StatusManager from './v2/status-manager.js';
@@ -77,6 +78,7 @@ const ROUTES = {
   '/masechet/client-card.js':       [v2ClientCard,       JS],
   '/masechet/session.js':           [v2Session,          JS],
   '/masechet/messages-ui.js':       [v2MessagesUi,       JS],
+  '/masechet/student-requests-ui.js': [v2StudentRequestsUi, JS],
   '/masechet/netfree-watch.js':     [v2NetFreeWatch,     JS],
   '/masechet/perm-guard.js':        [v2PermGuard,        JS],
   '/masechet/status-manager.js':    [v2StatusManager,    JS],

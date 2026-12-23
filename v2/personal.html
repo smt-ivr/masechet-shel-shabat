@@ -141,6 +141,36 @@ main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
 .q .cor { font-size: .78rem; color: var(--muted); margin-top: 2px; }
 .note { color: var(--faint); font-size: .82rem; margin-top: 10px; display: flex; gap: 6px; align-items: center; }
 
+.tabs .bdg { min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; line-height: 19px; }
+.rq-new { display: grid; gap: 12px; }
+.rq-kinds { display: flex; gap: 8px; flex-wrap: wrap; }
+.fld label { display: block; font-weight: 600; font-size: .88rem; margin-bottom: 5px; }
+.fld input, .fld textarea, .fld select { width: 100%; border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; font: inherit; background: #fff; }
+.fld textarea { min-height: 90px; resize: vertical; }
+.fld input:focus, .fld textarea:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(20,48,107,.12); }
+.fld .was { font-size: .78rem; color: var(--muted); margin-top: 3px; }
+.f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .f2 { grid-template-columns: 1fr; } }
+.btn-sm { height: 42px; width: auto; padding: 0 18px; font-size: .95rem; }
+.rq { border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; overflow: hidden; background: #fff; }
+.rq.unread { border-color: #b9c8ef; box-shadow: 0 0 0 3px rgba(20,48,107,.06); }
+.rq-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; }
+.rq-head .t { flex: 1; min-width: 0; }
+.rq-head .t b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rq-head .t small { color: var(--muted); }
+.st { font-size: .76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.st-open { background: var(--gold-soft); color: #8a5a00; } .st-answered { background: #e6edfb; color: var(--navy); }
+.st-approved { background: var(--green-soft); color: var(--green); } .st-rejected { background: var(--red-soft); color: var(--red); } .st-closed { background: #eef0f4; color: var(--muted); }
+.rq-body { border-top: 1px solid var(--line); padding: 12px 14px; background: #fafbfd; }
+.chg { width: 100%; border-collapse: collapse; font-size: .9rem; margin-bottom: 10px; }
+.chg td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.chg .old { color: var(--muted); text-decoration: line-through; } .chg .new { font-weight: 700; color: var(--green); }
+.bub { max-width: 88%; padding: 9px 12px; border-radius: 14px; margin-bottom: 8px; white-space: pre-line; font-size: .93rem; line-height: 1.55; }
+.bub small { display: block; font-size: .74rem; color: var(--muted); margin-bottom: 2px; }
+.bub.me { background: #fff; border: 1px solid var(--line); margin-left: auto; }
+.bub.staff { background: #e9eefb; margin-right: auto; }
+.rq-reply { display: flex; gap: 8px; margin-top: 6px; }
+.rq-reply textarea { flex: 1; min-height: 42px; border: 1px solid var(--line); border-radius: 11px; padding: 9px 11px; font: inherit; resize: vertical; }
 .empty { text-align: center; color: var(--muted); padding: 34px 16px; }
 .empty svg { width: 44px; height: 44px; color: #c3cbe0; margin-bottom: 8px; }
 
@@ -205,6 +235,9 @@ tr:last-child td { border-bottom: none; }
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 4 6"/></symbol>
   <symbol id="i-device" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8-8-2z"/></symbol>
 </svg>
 
 <!-- ===== כניסה ===== -->
@@ -280,6 +313,11 @@ tr:last-child td { border-bottom: none; }
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (n, extra) => `<svg class="i"${extra ? ' ' + extra : ''}><use href="#i-${n}"/></svg>`;
   const initials = (s) => String(s || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w.replace(/[^\u0590-\u05FFA-Za-z]/g, '')[0] || '').join('') || '·';
+  const toast = (msg) => {
+    let t = document.getElementById('toast');
+    if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:99;background:#14306b;color:#fff;padding:12px 20px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:600;max-width:calc(100% - 32px);transition:opacity .3s'; document.body.appendChild(t); }
+    t.textContent = msg; t.style.opacity = '1'; clearTimeout(t._h); t._h = setTimeout(() => { t.style.opacity = '0'; }, 3500);
+  };
   const money = (n) => '₪' + (Number(n) || 0).toLocaleString('he-IL', { maximumFractionDigits: 2 });
 
   async function api(method, path, body) {
@@ -510,7 +548,7 @@ tr:last-child td { border-bottom: none; }
   function profileTab() {
     const p = D.profile;
     return `<div class="grid2">
-      <div class="card"><h3>${icon('user')} הפרטים שלי</h3><p class="desc">כפי שהם רשומים במערכת. לתיקון פרטים פנו למשרד.</p>
+      <div class="card"><h3>${icon('user')} הפרטים שלי</h3><p class="desc">כפי שהם רשומים במערכת. ${D.staff ? '' : '<a href="#" data-goto-update style="color:var(--navy);font-weight:600">בקשה לעדכון פרטים ←</a>'}</p>
         <div class="dl">
           <div><span>שם מלא</span><b>${esc(p.first + ' ' + p.last)}</b></div>
           <div><span>מספר זהות</span><b class="ltr">${esc(p.zeout)}</b></div>
@@ -526,7 +564,7 @@ tr:last-child td { border-bottom: none; }
 
   function render() {
     const p = D.profile, s = D.stats;
-    const tabs = [['exams', 'book', 'המבחנים שלי'], ['wins', 'trophy', D.settings.show_card ? 'זכיות וכרטיס' : 'זכיות'], ['profile', 'user', 'פרטים אישיים']];
+    const tabs = [['exams', 'book', 'המבחנים שלי'], ['wins', 'trophy', D.settings.show_card ? 'זכיות וכרטיס' : 'זכיות'], ['profile', 'user', 'פרטים אישיים'], ['requests', 'msg', 'פניות']];
     const ch = chart(D.exams);
     $('main').innerHTML = `
       ${D.staff ? `<div class="notice" style="background:#e9eefb;border-color:#c9d5f3;color:#14306b">${icon('info')}<div><b>צפייה של איש צוות</b> – ${esc(D.staff.name)}, אתם רואים את האזור האישי כפי שהנבחן רואה אותו. החיבור הזה מסתיים אוטומטית בעוד שעתיים, או ביציאה.</div></div>` : ''}
@@ -545,11 +583,72 @@ tr:last-child td { border-bottom: none; }
         <div class="stat"><div class="k">${icon('gem')} נקודות</div><div class="v">${p.points != null ? p.points : '—'}</div></div>
       </div>
       ${ch ? `<div class="card"><h3>${icon('chart')} מגמת הציונים</h3><p class="desc">עברתם ${s.passed} מתוך ${s.count} מבחנים</p>${ch}</div>` : ''}
-      <div class="tabs" role="tablist">${tabs.map(([k, ic, t]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}" role="tab">${icon(ic)} ${t}</button>`).join('')}</div>
-      <div id="tabBody">${tab === 'exams' ? examsTab() : tab === 'wins' ? winsTab() : profileTab()}</div>`;
+      <div class="tabs" role="tablist">${tabs.map(([k, ic, t]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}" role="tab">${icon(ic)} ${t}${k === 'requests' && D.requests_unread ? ` <span class="bdg">${D.requests_unread}</span>` : ''}</button>`).join('')}</div>
+      <div id="tabBody">${tab === 'exams' ? examsTab() : tab === 'wins' ? winsTab() : tab === 'requests' ? requestsTab() : profileTab()}</div>`;
     const q = $('q');
     if (q) q.addEventListener('input', () => { query = q.value.trim(); const pos = q.selectionStart; render(); const n = $('q'); n.focus(); n.setSelectionRange(pos, pos); });
     if (tab === 'wins' && D.settings.show_card && !cardData && !cardLoading) loadCard();
+    if (tab === 'requests' && !RQ && !rqLoading) loadRequests();
+  }
+
+  // ===== פניות =====
+  let RQ = null, rqLoading = false, rqForm = null, rqOpen = new Set(), rqErr = '';
+  const KIND_NAMES = { details: 'עדכון פרטים אישיים', exam: 'בירור על מבחן', general: 'פנייה כללית' };
+  async function loadRequests() {
+    rqLoading = true;
+    try { RQ = (await api('GET', 'requests')).requests; D.requests_unread = 0; RQ.filter((r) => r.unread).forEach((r) => rqOpen.add(r.id)); }
+    catch (e) { if (e.status === 401) return showLogin(); RQ = []; rqErr = e.message; }
+    rqLoading = false;
+    if (tab === 'requests') render();
+  }
+  function requestsTab() {
+    const p = D.profile;
+    let form = '';
+    if (rqForm) {
+      const k = rqForm.kind;
+      const f = (n, label, val, attrs = '') => `<div class="fld"><label>${label}</label><input data-rq="${n}" value="${esc(val)}" ${attrs}><div class="was">כרגע: ${esc(p[n] || '—')}</div></div>`;
+      form = `<div class="card rq-new"><h3 style="margin:0">${icon('plus')} פנייה חדשה</h3>
+        <div class="rq-kinds">${Object.entries(KIND_NAMES).map(([key, t]) => `<button class="pill ${k === key ? 'on' : ''}" data-rq-kind="${key}">${t}</button>`).join('')}</div>
+        ${k === 'details' ? `<p class="desc" style="margin:0">שנו את הפרטים שצריך לתקן. הבקשה תעבור לאישור הצוות, ותקבלו כאן עדכון.</p>
+          <div class="f2">${f('first', 'שם פרטי', rqForm.first ?? p.first, 'maxlength="30"')}${f('last', 'שם משפחה', rqForm.last ?? p.last, 'maxlength="30"')}
+          ${f('phone1', 'טלפון', rqForm.phone1 ?? p.phone1, 'inputmode="tel" maxlength="10" class="ltr"')}${f('phone2', 'טלפון נוסף', rqForm.phone2 ?? p.phone2, 'inputmode="tel" maxlength="10" class="ltr"')}</div>
+          <div class="fld"><label>הערה (לא חובה)</label><textarea data-rq="body" maxlength="2000" style="min-height:60px">${esc(rqForm.body || '')}</textarea></div>`
+        : `${k === 'exam' ? `<div class="fld"><label>על איזה מבחן?</label><select data-rq="subject"><option value="">בחרו מבחן…</option>${D.exams.map((x) => `<option ${rqForm.subject === x.title ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}</select></div>`
+          : `<div class="fld"><label>נושא</label><input data-rq="subject" maxlength="80" value="${esc(rqForm.subject || '')}"></div>`}
+          <div class="fld"><label>תוכן הפנייה</label><textarea data-rq="body" maxlength="2000">${esc(rqForm.body || '')}</textarea></div>`}
+        ${rqForm.err ? `<div class="err">${icon('info')} ${esc(rqForm.err)}</div>` : ''}
+        <div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" data-rq-send ${rqForm.busy ? 'disabled' : ''}>${icon('send')} ${rqForm.busy ? 'שולח…' : 'שליחה'}</button><button class="btn btn-ghost" data-rq-cancel-form>ביטול</button></div>
+      </div>`;
+    }
+    let list;
+    if (!RQ) list = '<div class="empty"><p>טוען…</p></div>';
+    else if (rqErr) list = `<div class="empty"><p>${esc(rqErr)}</p></div>`;
+    else if (!RQ.length) list = `<div class="empty">${icon('msg')}<p>עדיין לא שלחתם פניות</p></div>`;
+    else list = RQ.map((r) => {
+      const open = rqOpen.has(r.id);
+      const chg = r.changes && Object.keys(r.changes).length ? `<table class="chg">${Object.entries(r.changes).map(([k, v]) => `<tr><td style="color:var(--muted)">${{ first: 'שם פרטי', last: 'שם משפחה', phone1: 'טלפון', phone2: 'טלפון נוסף' }[k]}</td><td class="old ltr">${esc((r.current || {})[k] || '—')}</td><td class="new ltr">${esc(v || '(ריק)')}</td></tr>`).join('')}</table>` : '';
+      return `<div class="rq ${r.unread ? 'unread' : ''}">
+        <div class="rq-head" data-rq-toggle="${r.id}"><div class="t"><b>${esc(r.subject || r.kind_name)}</b><small>${esc(r.kind_name)} · ${esc(fmtDate(r.created_at))}</small></div>
+          <span class="st st-${r.status}">${esc(r.status_name)}</span>${icon('down')}</div>
+        ${open ? `<div class="rq-body">${chg}
+          ${r.msgs.map((m) => `<div class="bub ${m.sender === 'student' ? 'me' : 'staff'}"><small>${m.sender === 'student' ? 'אני' : esc(m.author)} · ${esc(fmtDate(m.created_at))}</small>${esc(m.body)}</div>`).join('')}
+          ${D.staff || r.status === 'closed' ? '' : `<div class="rq-reply"><textarea data-rq-reply="${r.id}" placeholder="הוספת תגובה…" maxlength="2000"></textarea><button class="btn btn-primary btn-sm" data-rq-reply-send="${r.id}">${icon('send')}</button></div>`}
+          ${!D.staff && r.status === 'open' ? `<button class="pill" style="margin-top:8px" data-rq-cancel="${r.id}">ביטול הפנייה</button>` : ''}
+        </div>` : ''}</div>`;
+    }).join('');
+    return `${D.staff ? '' : (rqForm ? form : `<div style="margin-bottom:12px"><button class="btn btn-primary btn-sm" data-rq-new>${icon('plus')} פנייה חדשה</button></div>`)}
+      <div class="card"><h3>${icon('msg')} הפניות שלי</h3><p class="desc">כל פנייה נשמרת כאן, עם התשובות של הצוות.</p>${list}</div>`;
+  }
+  function readForm() { document.querySelectorAll('[data-rq]').forEach((el) => { rqForm[el.dataset.rq] = el.value; }); }
+  async function sendRequest() {
+    readForm();
+    const k = rqForm.kind;
+    const body = { kind: k, body: rqForm.body || '', subject: rqForm.subject || '' };
+    if (k === 'details') body.changes = { first: rqForm.first ?? D.profile.first, last: rqForm.last ?? D.profile.last, phone1: rqForm.phone1 ?? D.profile.phone1, phone2: rqForm.phone2 ?? D.profile.phone2 };
+    rqForm.busy = true; rqForm.err = ''; render();
+    try { const r = await api('POST', 'requests', body); rqForm = null; RQ = null; rqOpen.add(r.id); toast('הפנייה נשלחה. נעדכן אתכם כאן'); }
+    catch (e) { if (e.status === 401) return showLogin(); rqForm.busy = false; rqForm.err = e.message; }
+    render();
   }
 
   async function loadCard() {
@@ -561,6 +660,29 @@ tr:last-child td { border-bottom: none; }
   }
 
   $('main').addEventListener('click', (e) => {
+    const r = e.target.closest('[data-rq-new],[data-rq-kind],[data-rq-send],[data-rq-cancel-form],[data-rq-toggle],[data-rq-reply-send],[data-rq-cancel],[data-goto-update]');
+    if (r) {
+      e.preventDefault();
+      const d = r.dataset;
+      if (r.hasAttribute('data-goto-update')) { tab = 'requests'; rqForm = { kind: 'details' }; render(); return; }
+      if (r.hasAttribute('data-rq-new')) { rqForm = { kind: 'details' }; return render(); }
+      if (d.rqKind) { readForm(); rqForm.kind = d.rqKind; rqForm.err = ''; return render(); }
+      if (r.hasAttribute('data-rq-send')) return sendRequest();
+      if (r.hasAttribute('data-rq-cancel-form')) { rqForm = null; return render(); }
+      if (d.rqToggle) { const i = Number(d.rqToggle); rqOpen.has(i) ? rqOpen.delete(i) : rqOpen.add(i); return render(); }
+      if (d.rqReplySend) {
+        const ta = document.querySelector(`[data-rq-reply="${d.rqReplySend}"]`);
+        if (!ta.value.trim()) return ta.focus();
+        r.disabled = true;
+        api('POST', `requests/${d.rqReplySend}/reply`, { body: ta.value }).then(() => { RQ = null; render(); }).catch((x) => { r.disabled = false; toast(x.message); });
+        return;
+      }
+      if (d.rqCancel) {
+        if (!confirm('לבטל את הפנייה?')) return;
+        api('POST', `requests/${d.rqCancel}/cancel`).then(() => { RQ = null; render(); }).catch((x) => toast(x.message));
+        return;
+      }
+    }
     const t = e.target.closest('[data-tab],[data-filter],[data-exam],[data-reload-card]');
     if (!t) return;
     if (t.dataset.tab) { tab = t.dataset.tab; render(); }

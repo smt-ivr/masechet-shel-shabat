@@ -13,6 +13,7 @@ import { getConfig, getStatuses } from './settings.js';
 import { getPaths, normalizePath } from './yemot-paths.js';
 import { sha256Hex, requireAdmin } from './auth.js';
 import { requirePermission } from './permissions.js';
+import { studentRequests } from './student-requests.js';
 import { logAction } from './audit.js';
 
 const YEMOT_BASE = 'https://www.call2all.co.il/ym/api/';
@@ -25,10 +26,10 @@ const LIST_EVERY_MIN = 10; // בדיקת מבחנים קודמים חדשים ב
 const SYNC_BATCH = 10;     // כמה מבחנים קודמים נקלטים בבקשה אחת (כל מבחן = 2 פניות לימות)
 
 // ===== עזרים =====
-const yemotBase = (env) => (env && env.YEMOT_TEST_URL) || YEMOT_BASE;
+export const yemotBase = (env) => (env && env.YEMOT_TEST_URL) || YEMOT_BASE;
 const nedarimBase = (env) => (env && env.NEDARIM_TEST_URL) || NEDARIM_URL;
 const digits = (v) => String(v ?? '').replace(/\D/g, '');
-const normId = (v) => { const d = digits(v); return d ? d.padStart(9, '0') : ''; };
+export const normId = (v) => { const d = digits(v); return d ? d.padStart(9, '0') : ''; };
 
 function minutesAgo(min) {
   return new Intl.DateTimeFormat('sv-SE', {
@@ -37,7 +38,7 @@ function minutesAgo(min) {
   }).format(new Date(Date.now() - min * 60000));
 }
 
-async function yemot(env, cfg, method, params) {
+export async function yemot(env, cfg, method, params) {
   if (!cfg.yemot_token) throw new ApiError(503, 'not_configured', 'המערכת עדיין לא מחוברת. נסו שוב מאוחר יותר');
   const q = new URLSearchParams({ token: cfg.yemot_token, ...params });
   const r = await fetch(`${yemotBase(env)}${method}?${q.toString()}`);
@@ -46,7 +47,7 @@ async function yemot(env, cfg, method, params) {
 }
 
 // מטמון קצר בזיכרון (לכל מופע של השרת) – כדי שכמה נבחנים שנכנסים יחד לא יקראו את אותו קובץ שוב ושוב
-const memo = new Map();
+export const memo = new Map();
 async function cached(key, ttlMs, fn) {
   const hit = memo.get(key);
   if (hit && hit.until > Date.now()) return hit.value;
@@ -56,7 +57,7 @@ async function cached(key, ttlMs, fn) {
 }
 
 // קובץ הלקוחות: ת"ז, סיסמה, שם פרטי, שם משפחה, סטטוס, טלפון, טלפון 2
-async function readClients(env, cfg, paths) {
+export async function readClients(env, cfg, paths) {
   return cached('clients', 60000, async () => {
     const d = await yemot(env, cfg, 'GetTextFile', { what: `ivr2:${paths.clients_file}` });
     if (d.responseStatus && d.responseStatus !== 'OK') throw new ApiError(502, 'upstream', 'לא ניתן לקרוא כרגע את רשימת הנבחנים. נסו שוב מאוחר יותר');
@@ -225,7 +226,7 @@ function randomToken() {
   return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-async function session(request, env) {
+export async function session(request, env) {
   const token = readCookie(request);
   if (!token) throw unauthorized('נדרשת כניסה');
   const hash = await sha256Hex(token);
@@ -267,7 +268,7 @@ function codeMatches(mode, client, code) {
   return phoneOk;
 }
 
-async function enabledConfig(env) {
+export async function enabledConfig(env) {
   const cfg = await getConfig(env);
   if (!cfg.student_enabled) throw new ApiError(503, 'disabled', cfg.student_closed_text || 'האזור האישי סגור כרגע');
   return cfg;
@@ -433,6 +434,7 @@ async function me(request, env, wctx) {
     logins,
     archive_ready: pending.n > 0,
     staff: s.staff_account_id ? { name: s.staff_name || 'איש צוות' } : null,
+    requests_unread: (await env.DB.prepare('SELECT COUNT(*) n FROM ms_student_requests WHERE zeout = ? AND student_unread = 1').bind(id).first()).n,
   });
 }
 
@@ -477,6 +479,7 @@ export async function handleStudent(request, env, wctx, sub) {
     if (sub === 'logout' && m === 'POST') return await logout(request, env);
     if (sub === 'me' && m === 'GET') return await me(request, env, wctx);
     if (sub === 'card' && m === 'GET') return await card(request, env);
+    if (sub === 'requests' || sub.startsWith('requests/')) return await studentRequests(request, env, sub);
     throw notFound('הכתובת לא נמצאה');
   } catch (err) {
     return errorResponse(err);

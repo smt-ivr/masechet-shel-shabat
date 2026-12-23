@@ -410,6 +410,51 @@ const MIGRATIONS = [
        SELECT id, 1 FROM ms_messages WHERE theme = 'promo' AND title = 'חדש: האזור האישי לנבחנים'`,
     ],
   },
+  {
+    // פניות מהאזור האישי של הנבחנים (עדכון פרטים, בירור על מבחן, פנייה כללית) + שיחה עם הצוות
+    version: 17,
+    name: 'student_requests',
+    sql: [
+      `CREATE TABLE IF NOT EXISTS ms_student_requests (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        zeout TEXT NOT NULL,
+        name TEXT,
+        kind TEXT NOT NULL,
+        subject TEXT,
+        current TEXT,
+        changes TEXT,
+        status TEXT NOT NULL DEFAULT 'open',
+        staff_unread INTEGER NOT NULL DEFAULT 1,
+        student_unread INTEGER NOT NULL DEFAULT 0,
+        handled_by INTEGER,
+        handled_name TEXT,
+        handled_at TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS ms_student_requests_zeout ON ms_student_requests(zeout, id)`,
+      `CREATE INDEX IF NOT EXISTS ms_student_requests_status ON ms_student_requests(status, id)`,
+      `CREATE TABLE IF NOT EXISTS ms_student_request_msgs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        request_id INTEGER NOT NULL,
+        sender TEXT NOT NULL,
+        author TEXT,
+        body TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS ms_student_request_msgs_req ON ms_student_request_msgs(request_id, id)`,
+    ],
+  },
+  {
+    // הודעת ההשקה: נוסח קצר בכרטיסיות, ומוצגת שוב
+    version: 18,
+    name: 'promo_message_v2',
+    sql: [
+      `UPDATE ms_messages SET body = 'כל נבחן רואה עכשיו הכול במקום אחד\n• המבחנים שלו|הנוכחי וכל הקודמים, פירוט לכל שאלה\n• מגמת ציונים|ממוצע, ציון שיא והשוואה לכולם\n• זכיות וכרטיס נדרים|הגרלות, יתרה והיסטוריית טעינות\n• כניסה מאובטחת|מספר זהות ו-4 ספרות הטלפון\nבכל כרטיס לקוח: כפתור "לאזור האישי" – רואים בדיוק מה שהנבחן רואה' WHERE theme = 'promo' AND title = 'חדש: האזור האישי לנבחנים'`,
+      `UPDATE ms_message_recipients SET seen_at = NULL, seen_site = NULL, read_at = NULL, read_site = NULL
+       WHERE message_id IN (SELECT id FROM ms_messages WHERE theme = 'promo' AND title = 'חדש: האזור האישי לנבחנים')`,
+    ],
+  },
 ];
 
 let ready = null;

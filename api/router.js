@@ -17,6 +17,7 @@ import { sha256Hex } from './auth.js';
 import { reportBlock } from './netfree.js';
 import { handleLotteries } from './lotteries.js';
 import { staffOpenStudent } from './student.js';
+import { staffRequests } from './student-requests.js';
 
 // מפתחות שהאתר הישן שמר בדפדפן (טוקנים וסיסמאות) – נמחקים ומדווחים
 const KNOWN_BROWSER_KEYS = [
@@ -91,6 +92,7 @@ export async function handleApi(request, env, path) {
         ? await markRead(request, env, ctx, Number(msgAction[1]))
         : await userReply(request, env, ctx, Number(msgAction[1]));
     }
+    if (path === 'student-requests' || path.startsWith('student-requests/')) return await staffRequests(request, env, ctx, path);
     if (path === 'clients/personal-area' && (m === 'POST' || m === 'GET')) return await staffOpenStudent(request, env, ctx);
     if (path.startsWith('yemot/')) return await proxyYemot(request, env, ctx, path.slice('yemot/'.length));
     if (path === 'nedarim' && m === 'GET') return await proxyNedarim(request, env, ctx);

@@ -101,6 +101,10 @@
             <a id="adminPanelBtn" href="/masechet/admin" target="_blank" rel="noopener" class="btn btn-secondary" title="ניהול משתמשים, הגדרות ויומנים" style="display: none;">
                 <i class="fa fa-users"></i> ניהול
             </a>
+            <button id="msReqBtn" type="button" class="btn btn-secondary" title="פניות מהאזור האישי של הנבחנים" style="position: relative;">
+                <i class="fa fa-inbox"></i> פניות
+                <span id="msReqBadge" class="ms-msg-badge" style="display: none;"></span>
+            </button>
             <button id="openSettingsBtn" class="btn btn-primary" title="פרטי חיבור">
                 <i class="fa fa-user-circle"></i> אזור אישי
                 <span id="msMsgBadge" class="ms-msg-badge" style="display: none;" aria-label="הודעות שלא נקראו"></span>
@@ -530,6 +534,7 @@
 
     <script src="session.js"></script>
     <script src="messages-ui.js"></script>
+    <script src="student-requests-ui.js"></script>
     <script src="api-yemot.js"></script>
     <script src="api-nedarim.js"></script>
     <script src="exams-manager.js"></script>
