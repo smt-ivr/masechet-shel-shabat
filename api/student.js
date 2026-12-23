@@ -232,6 +232,10 @@ export async function session(request, env) {
   const hash = await sha256Hex(token);
   const s = await env.DB.prepare('SELECT * FROM ms_student_sessions WHERE token_hash = ?').bind(hash).first();
   if (!s || s.expires_at < new Date().toISOString()) throw unauthorized('פג תוקף הכניסה, יש להיכנס מחדש');
+  if (!s.staff_account_id && await isBlocked(env, s.zeout)) {
+    await env.DB.prepare('DELETE FROM ms_student_sessions WHERE zeout = ? AND staff_account_id IS NULL').bind(s.zeout).run();
+    throw unauthorized(BLOCK_TEXT);
+  }
   return { ...s, hash };
 }
 
@@ -268,6 +272,12 @@ function codeMatches(mode, client, code) {
   return phoneOk;
 }
 
+const BLOCK_TEXT = 'הגישה שלכם לאזור האישי נחסמה. לפרטים פנו להנהלת המבחנים';
+async function isBlocked(env, zeout) {
+  if (!zeout) return false;
+  return !!(await env.DB.prepare('SELECT 1 FROM ms_student_blocks WHERE zeout = ?').bind(zeout).first());
+}
+
 export async function enabledConfig(env) {
   const cfg = await getConfig(env);
   if (!cfg.student_enabled) throw new ApiError(503, 'disabled', cfg.student_closed_text || 'האזור האישי סגור כרגע');
@@ -286,6 +296,7 @@ async function checkId(request, env) {
     await logLogin(env, request, id, false, 'unknown_id');
     throw notFound('מספר הזהות לא נמצא ברשימת הנבחנים');
   }
+  if (await isBlocked(env, id)) { await logLogin(env, request, id, false, 'blocked'); throw new ApiError(403, 'blocked', BLOCK_TEXT); }
   return json({ exists: true, first_name: c.first || '', mode: cfg.student_login, hint: LOGIN_HINT[cfg.student_login] || LOGIN_HINT.phone4 });
 }
 
@@ -297,6 +308,7 @@ async function login(request, env) {
   await checkLimits(env, request, id);
   const c = (await readClients(env, cfg, getPaths(cfg.yemot_paths))).get(id);
   if (!c) { await logLogin(env, request, id, false, 'unknown_id'); throw notFound('מספר הזהות לא נמצא ברשימת הנבחנים'); }
+  if (await isBlocked(env, id)) { await logLogin(env, request, id, false, 'blocked'); throw new ApiError(403, 'blocked', BLOCK_TEXT); }
   if (!codeMatches(cfg.student_login, c, b.code)) {
     await logLogin(env, request, id, false, 'code');
     throw new ApiError(401, 'wrong_code', cfg.student_login === 'password' ? 'הסיסמה שגויה' : 'הקוד שגוי');
@@ -502,6 +514,7 @@ export async function handleStudentAdmin(request, env, ctx, sub) {
       env.DB.prepare('SELECT created_at, zeout, success, reason, ip, user_agent FROM ms_student_logins ORDER BY id DESC LIMIT 100').all(),
       getMeta(env, 'student_archive_listed_at'),
     ]);
+    const blocks = (await env.DB.prepare('SELECT zeout, name, reason, created_by_name, created_at FROM ms_student_blocks ORDER BY created_at DESC').all()).results;
     // שמות הנבחנים מקובץ הלקוחות (אם אפשר)
     let names = new Map();
     try {
@@ -512,6 +525,7 @@ export async function handleStudentAdmin(request, env, ctx, sub) {
     return json({
       stats: { active_sessions: act.n, logins_today: tod.n, students_30d: uniq.n, fails_today: fails.n, exams: ex.n, exams_failed: ex.bad || 0, results: res.n, listed_at: listed },
       logins: logins.results.map((l) => ({ ...l, name: names.get(l.zeout) || '' })),
+      blocks: blocks.map((x) => ({ ...x, name: names.get(x.zeout) || x.name || '' })),
     });
   }
   if (sub === 'students/sync' && m === 'POST') {
@@ -523,6 +537,30 @@ export async function handleStudentAdmin(request, env, ctx, sub) {
     await env.DB.batch([env.DB.prepare('DELETE FROM ms_exam_results'), env.DB.prepare('DELETE FROM ms_exam_archive')]);
     await logAction(env, request, ctx, { kind: 'admin', action: 'קליטה מחדש של המבחנים הקודמים', target: 'האזור האישי', summary: 'נמחקו המבחנים הקודמים שנקלטו לאזור האישי, והם נקלטים מחדש מימות', area: 'exams' });
     return json(await syncArchive(env, { limit: SYNC_BATCH }));
+  }
+  if (sub === 'students/blocks' && m === 'POST') {
+    const b = await readJson(request).catch(() => ({}));
+    const id = normId(b.zeout);
+    if (id.length !== 9 || id === '000000000') throw badRequest('יש להקליד מספר זהות תקין');
+    const reason = String(b.reason ?? '').trim().slice(0, 200);
+    let name = '';
+    try { const cfg = await getConfig(env); const c = (await readClients(env, cfg, getPaths(cfg.yemot_paths))).get(id); name = c ? `${c.first} ${c.last}`.trim() : ''; } catch { /* */ }
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO ms_student_blocks (zeout, name, reason, created_by_name, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(zeout) DO UPDATE SET reason = excluded.reason, created_by_name = excluded.created_by_name, created_at = excluded.created_at')
+        .bind(id, name, reason, ctx.account.display_name, israelNow()),
+      env.DB.prepare('DELETE FROM ms_student_sessions WHERE zeout = ? AND staff_account_id IS NULL').bind(id),
+    ]);
+    await logAction(env, request, ctx, { kind: 'admin', action: 'חסימת נבחן מהאזור האישי', target: name ? `${name} (${id})` : id, details: reason ? { סיבה: reason } : undefined, area: 'admin' });
+    return json({ blocked: true, name });
+  }
+  const unblock = sub.match(/^students\/blocks\/(\d{5,9})$/);
+  if (unblock && m === 'DELETE') {
+    const id = normId(unblock[1]);
+    const row = await env.DB.prepare('SELECT name FROM ms_student_blocks WHERE zeout = ?').bind(id).first();
+    if (!row) throw notFound('הנבחן לא חסום');
+    await env.DB.prepare('DELETE FROM ms_student_blocks WHERE zeout = ?').bind(id).run();
+    await logAction(env, request, ctx, { kind: 'admin', action: 'ביטול חסימת נבחן', target: row.name ? `${row.name} (${id})` : id, area: 'admin' });
+    return json({ unblocked: true });
   }
   if (sub === 'students/logout-all' && m === 'POST') {
     await env.DB.prepare('DELETE FROM ms_student_sessions').run();

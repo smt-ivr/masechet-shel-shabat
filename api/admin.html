@@ -150,6 +150,22 @@
   .dlg-head .mdl-actions button.danger { color:var(--danger); border-color:#f1c4c4; }
   .dlg-head .mdl-actions button[data-close] { font-size:1.4rem; border:none; padding:0 6px; color:var(--muted); }
   .msd-html img { max-width:100%; height:auto; }
+  .st-status { display:flex; align-items:center; gap:16px; padding:18px 20px; border-radius:16px; margin-bottom:16px; color:#fff; background:linear-gradient(135deg,#0b2259,#163a8f 60%,#2f5fd0); box-shadow:0 12px 30px rgba(11,34,89,.2); }
+  .st-status.off { background:linear-gradient(135deg,#4b5468,#6b7489); }
+  .st-ic { width:52px; height:52px; border-radius:15px; display:grid; place-items:center; font-size:1.5rem; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); flex-shrink:0; }
+  .st-t { font-size:1.1rem; font-weight:700; display:flex; align-items:center; gap:8px; }
+  .st-t .tag { background:rgba(255,255,255,.18); color:#fff; }
+  .st-d { color:rgba(255,255,255,.82); font-size:.88rem; margin-top:3px; }
+  .sw { position:relative; width:56px; height:30px; flex-shrink:0; cursor:pointer; }
+  .sw input { opacity:0; width:0; height:0; position:absolute; }
+  .sw span { position:absolute; inset:0; border-radius:20px; background:rgba(255,255,255,.25); transition:.2s; }
+  .sw span::after { content:''; position:absolute; top:3px; right:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:.2s; box-shadow:0 2px 6px rgba(0,0,0,.25); }
+  .sw input:checked + span { background:#22a074; }
+  .sw input:checked + span::after { right:29px; }
+  .st-block-form { display:grid; grid-template-columns:160px 1fr auto; gap:8px; }
+  @media (max-width:700px) { .st-block-form { grid-template-columns:1fr; } }
+  .st-blk { display:flex; align-items:center; gap:12px; padding:11px 14px; border:1px solid var(--border); border-radius:12px; margin-top:8px; background:#fff; }
+  .st-blk .bi { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; background:var(--danger-soft); color:var(--danger); flex-shrink:0; }
   .md-opts { display:grid; gap:8px; padding:12px; border:1px solid var(--border); border-radius:12px; background:#fff; }
   .md-max { padding-right:26px; color:var(--muted); }
   .md-max.off { opacity:.45; pointer-events:none; }
@@ -381,7 +397,25 @@
     <section id="tab-students" class="hidden">
       <div class="page-head"><div><h2>אזור אישי לנבחנים</h2><p>כל נבחן נכנס עם מספר זהות ורואה את הפרטים, הציונים, המבחנים הקודמים, הזכיות והכרטיס שלו</p></div>
         <a class="secondary small" href="/masechet/personal" target="_blank" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:9px; border:1px solid #dbe1ee"><i class="fa fa-external-link"></i> פתיחת האזור האישי</a></div>
+      <div class="st-status" id="stStatus">
+        <div class="st-ic"><i class="fa fa-id-card-o"></i></div>
+        <div style="flex:1; min-width:0">
+          <div class="st-t">האזור האישי <span id="stStateTag" class="tag">…</span></div>
+          <div class="st-d" id="stStateDesc">טוען…</div>
+        </div>
+        <label class="sw"><input type="checkbox" id="stToggle"><span></span></label>
+      </div>
       <div class="stats" id="stStats"></div>
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:10px"><div><h2>נבחנים חסומים</h2><p class="sub">נבחן חסום לא יכול להיכנס לאזור האישי, ואם הוא מחובר – הוא מנותק מיד</p></div></div>
+        <form id="stBlockForm" class="st-block-form">
+          <input id="stBlockId" class="ltr" placeholder="מספר זהות" maxlength="9" inputmode="numeric" required>
+          <input id="stBlockReason" placeholder="סיבה (לא חובה, רק לצוות)" maxlength="200">
+          <button type="submit" class="danger"><i class="fa fa-ban"></i> חסימה</button>
+        </form>
+        <div class="msg" id="stBlockMsg"></div>
+        <div id="stBlocks"></div>
+      </div>
       <div class="card">
         <h2>מבחנים קודמים</h2>
         <p class="sub" id="stArchive">המבחנים מתיקיית "מבחנים קודמים" נקלטים לאזור האישי אוטומטית (בדיקה כל 10 דקות). מבחן שנסגר מופיע לנבחנים תוך כמה דקות</p>
@@ -1489,11 +1523,47 @@ $('lgQuery').oninput = () => { clearTimeout(lgTimer); lgTimer = setTimeout(() =>
 $('loginsMore').onclick = () => loadLogins(false);
 
 // ===== אזור אישי לנבחנים =====
-const ST_REASON = { code: 'קוד שגוי', unknown_id: 'ת"ז לא קיימת' };
+const ST_REASON = { code: 'קוד שגוי', unknown_id: 'ת"ז לא קיימת', blocked: 'נבחן חסום' };
+let stEnabled = null;
+function stPaintStatus(on) {
+  stEnabled = on;
+  $('stToggle').checked = on;
+  $('stStatus').classList.toggle('off', !on);
+  $('stStateTag').textContent = on ? 'פעיל' : 'כבוי';
+  $('stStateDesc').textContent = on ? 'נבחנים יכולים להיכנס עם מספר זהות. כיבוי ינתק את כולם ויציג להם את הודעת הסגירה' : 'האזור האישי סגור. נבחנים שמנסים להיכנס רואים את הודעת הסגירה (אפשר לשנות אותה בהגדרות)';
+}
+$('stToggle').addEventListener('change', async () => {
+  const on = $('stToggle').checked;
+  if (!on && !confirm('לכבות את האזור האישי לכל הנבחנים?')) { $('stToggle').checked = true; return; }
+  try {
+    await api('PUT', 'admin/settings', { student_enabled: on });
+    if (!on) await api('POST', 'admin/students/logout-all');
+    stPaintStatus(on); loaded.settings = false; loadStudents();
+  } catch (e) { alert(e.message); $('stToggle').checked = !on; }
+});
+$('stBlockForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = $('stBlockId').value.replace(/\D/g, '').padStart(9, '0');
+  if (!confirm(`לחסום את ת"ז ${id} מהאזור האישי?`)) return;
+  try {
+    const r = await api('POST', 'admin/students/blocks', { zeout: id, reason: $('stBlockReason').value });
+    flash('stBlockMsg', `נחסם${r.name ? ': ' + r.name : ''}`); $('stBlockId').value = ''; $('stBlockReason').value = ''; loadStudents();
+  } catch (err) { flash('stBlockMsg', err.message, true); }
+});
+$('stBlocks').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-unblock]'); if (!b) return;
+  if (!confirm('לבטל את החסימה?')) return;
+  try { await api('DELETE', 'admin/students/blocks/' + b.dataset.unblock); flash('stBlockMsg', 'החסימה בוטלה'); loadStudents(); } catch (err) { flash('stBlockMsg', err.message, true); }
+});
 async function loadStudents() {
   try {
-    const r = await api('GET', 'admin/students');
+    const [r, cfg] = await Promise.all([api('GET', 'admin/students'), api('GET', 'admin/settings')]);
+    if (cfg) stPaintStatus(!!(cfg.values || cfg).student_enabled);
     const s = r.stats;
+    $('stBlocks').innerHTML = (r.blocks || []).map((x) => `<div class="st-blk"><div class="bi"><i class="fa fa-ban"></i></div>
+      <div style="flex:1; min-width:0"><b>${esc(x.name || 'נבחן')}</b> <span class="ltr details">${esc(x.zeout)}</span>
+      <div class="details">${x.reason ? esc(x.reason) + ' · ' : ''}נחסם ${esc(x.created_at)}${x.created_by_name ? ' ע"י ' + esc(x.created_by_name) : ''}</div></div>
+      <button type="button" class="secondary small" data-unblock="${esc(x.zeout)}"><i class="fa fa-unlock"></i> ביטול חסימה</button></div>`).join('') || '<div class="details" style="margin-top:10px">אין נבחנים חסומים</div>';
     $('stStats').innerHTML = statBox('fa-sign-in', '#1f7a3a', '#e7f5ec', s.logins_today, 'כניסות היום')
       + statBox('fa-users', '#2563eb', '#eaf0ff', s.students_30d, 'נבחנים שנכנסו ב-30 יום')
       + statBox('fa-plug', '#0891b2', '#e4f6fa', s.active_sessions, 'חיבורים פעילים')
