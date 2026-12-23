@@ -454,6 +454,19 @@ const MIGRATIONS = [
       `UPDATE ms_message_recipients SET seen_at = NULL, seen_site = NULL, read_at = NULL, read_site = NULL
        WHERE message_id IN (SELECT id FROM ms_messages WHERE theme = 'promo' AND title = 'חדש: האזור האישי לנבחנים')`,
     ],
+  },  {
+    // עיצוב לכל הודעה (צבע, אייקון, תגית, כרטיסיות, הערה, שליחה למייל) + שליחה למייל פעם אחת לכל נמען
+    version: 19,
+    name: 'message_design',
+    sql: [
+      `ALTER TABLE ms_messages ADD COLUMN design TEXT`,
+      `ALTER TABLE ms_message_recipients ADD COLUMN emailed_at TEXT`,
+      `ALTER TABLE ms_message_recipients ADD COLUMN emailed_to TEXT`,
+      `UPDATE ms_messages SET design = '{"color": "navy", "icon": "user", "badge": "חדש במערכת", "sub": "כל נבחן רואה עכשיו הכול במקום אחד", "feats": [{"icon": "list", "t": "המבחנים שלו", "d": "הנוכחי וכל הקודמים, פירוט לכל שאלה"}, {"icon": "chart", "t": "מגמת ציונים", "d": "ממוצע, ציון שיא והשוואה לכולם"}, {"icon": "trophy", "t": "זכיות וכרטיס נדרים", "d": "הגרלות, יתרה והיסטוריית טעינות"}, {"icon": "shield", "t": "כניסה מאובטחת", "d": "מספר זהות ו-4 ספרות הטלפון"}], "note": "בכל כרטיס לקוח: כפתור ״לאזור האישי״ – רואים בדיוק מה שהנבחן רואה", "email": true}', body = 'מעכשיו כל נבחן נכנס עם מספר זהות ורואה את כל ההיסטוריה שלו, מכל מכשיר.'
+       WHERE theme = 'promo' AND title = 'חדש: האזור האישי לנבחנים'`,
+      `UPDATE ms_message_recipients SET seen_at = NULL, seen_site = NULL, read_at = NULL, read_site = NULL
+       WHERE message_id IN (SELECT id FROM ms_messages WHERE theme = 'promo' AND title = 'חדש: האזור האישי לנבחנים')`,
+    ],
   },
 ];
 

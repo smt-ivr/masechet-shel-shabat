@@ -12,7 +12,7 @@ import { handleAdmin } from './admin.js';
 import { logAction } from './audit.js';
 import { getConfig, getStatuses } from './settings.js';
 import { getPaths } from './yemot-paths.js';
-import { myMessages, markRead, userReply } from './messages.js';
+import { myMessages, markRead, userReply, emailMessage } from './messages.js';
 import { sha256Hex } from './auth.js';
 import { reportBlock } from './netfree.js';
 import { handleLotteries } from './lotteries.js';
@@ -86,8 +86,9 @@ export async function handleApi(request, env, path) {
     if (path === 'client/browser-cleanup' && m === 'POST') return await browserCleanup(request, env, ctx);
     // הודעות מהמנהל
     if (path === 'messages' && m === 'GET') return await myMessages(request, env, ctx);
-    const msgAction = path.match(/^messages\/(\d+)\/(read|reply)$/);
+    const msgAction = path.match(/^messages\/(\d+)\/(read|reply|email)$/);
     if (msgAction && m === 'POST') {
+      if (msgAction[2] === 'email') return await emailMessage(request, env, ctx, Number(msgAction[1]));
       return msgAction[2] === 'read'
         ? await markRead(request, env, ctx, Number(msgAction[1]))
         : await userReply(request, env, ctx, Number(msgAction[1]));

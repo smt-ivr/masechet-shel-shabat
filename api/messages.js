@@ -15,6 +15,22 @@ import { sendMail, mailReady, validEmail } from './mail.js';
 const SITES = ['new', 'old', 'both'];
 const SITE_NAMES = { new: 'אתר חדש', old: 'אתר ישן', both: 'שני האתרים' };
 
+// עיצוב ההודעה (ראו v2/msg-design.js)
+const D_COLORS = ['navy', 'green', 'gold', 'red', 'purple', 'teal', 'dark'];
+const D_ICONS = ['bell', 'msg', 'megaphone', 'star', 'spark', 'gift', 'trophy', 'user', 'users', 'list', 'book', 'chart', 'card', 'shield', 'calendar', 'clock', 'phone', 'check', 'alert', 'info', 'settings', 'link', 'mail'];
+function cleanDesign(d) {
+  if (!d || typeof d !== 'object') return null;
+  const t = (v, n) => String(v ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, n);
+  const out = {
+    color: D_COLORS.includes(d.color) ? d.color : 'navy',
+    icon: D_ICONS.includes(d.icon) ? d.icon : 'msg',
+    badge: t(d.badge, 30), sub: t(d.sub, 140), note: t(d.note, 240), email: !!d.email,
+    feats: (Array.isArray(d.feats) ? d.feats : []).slice(0, 8)
+      .map((f) => ({ icon: D_ICONS.includes(f?.icon) ? f.icon : 'star', t: t(f?.t, 50), d: t(f?.d, 120) })).filter((f) => f.t || f.d),
+  };
+  return JSON.stringify(out);
+}
+
 async function repliesFor(env, messageIds, accountId = null) {
   if (!messageIds.length) return [];
   const where = `message_id IN (${messageIds.map(() => '?').join(',')})${accountId ? ' AND account_id = ?' : ''}`;
@@ -34,7 +50,8 @@ export async function sendMessage(request, env, ctx) {
   const audience = b.audience === 'selected' ? 'selected' : 'all';
   const targetSite = SITES.includes(b.target_site) ? b.target_site : 'new';
   const readDelay = Math.min(Math.max(parseInt(b.read_delay, 10) || 0, 0), 300);
-  const theme = b.theme === 'promo' ? 'promo' : '';
+  const theme = '';
+  const design = cleanDesign(b.design);
   const linkUrl = /^https?:\/\//.test(String(b.link_url || '').trim()) ? String(b.link_url).trim().slice(0, 500) : null;
   const linkText = linkUrl ? (str(b.link_text, 40) || 'לפרטים') : null;
 
@@ -51,8 +68,8 @@ export async function sendMessage(request, env, ctx) {
   }
 
   const r = await env.DB.prepare(
-    'INSERT INTO ms_messages (title, body, important, audience, target_site, read_delay, created_by, created_by_name, created_at, theme, link_url, link_text) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-  ).bind(title, body, important, audience, targetSite, readDelay, ctx.account.id, ctx.account.display_name, israelNow(), theme, linkUrl, linkText).run();
+    'INSERT INTO ms_messages (title, body, important, audience, target_site, read_delay, created_by, created_by_name, created_at, theme, link_url, link_text, design) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+  ).bind(title, body, important, audience, targetSite, readDelay, ctx.account.id, ctx.account.display_name, israelNow(), theme, linkUrl, linkText, design).run();
   const id = r.meta.last_row_id;
   await env.DB.batch(recipients.map((a) => env.DB.prepare('INSERT INTO ms_message_recipients (message_id, account_id) VALUES (?, ?)').bind(id, a)));
 
@@ -81,7 +98,8 @@ export async function updateMessage(request, env, ctx, id) {
   const audience = b.audience === 'selected' ? 'selected' : 'all';
   const targetSite = SITES.includes(b.target_site) ? b.target_site : 'new';
   const readDelay = Math.min(Math.max(parseInt(b.read_delay, 10) || 0, 0), 300);
-  const theme = b.theme === 'promo' ? 'promo' : '';
+  const theme = '';
+  const design = cleanDesign(b.design);
   const linkUrl = /^https?:\/\//.test(String(b.link_url || '').trim()) ? String(b.link_url).trim().slice(0, 500) : null;
   const linkText = linkUrl ? (str(b.link_text, 40) || 'לפרטים') : null;
 
@@ -103,8 +121,8 @@ export async function updateMessage(request, env, ctx, id) {
   const remove = audience === 'selected' ? [...have].filter((a) => !wanted.includes(a)) : [];
 
   const stmts = [
-    env.DB.prepare('UPDATE ms_messages SET title = ?, body = ?, important = ?, audience = ?, target_site = ?, read_delay = ?, theme = ?, link_url = ?, link_text = ? WHERE id = ?')
-      .bind(title, body, important, audience, targetSite, readDelay, theme, linkUrl, linkText, id),
+    env.DB.prepare('UPDATE ms_messages SET title = ?, body = ?, important = ?, audience = ?, target_site = ?, read_delay = ?, link_url = ?, link_text = ?, design = ? WHERE id = ?')
+      .bind(title, body, important, audience, targetSite, readDelay, linkUrl, linkText, design, id),
     ...add.map((a) => env.DB.prepare('INSERT INTO ms_message_recipients (message_id, account_id) VALUES (?, ?)').bind(id, a)),
     ...remove.map((a) => env.DB.prepare('DELETE FROM ms_message_recipients WHERE message_id = ? AND account_id = ?').bind(id, a)),
   ];
@@ -119,7 +137,7 @@ export async function updateMessage(request, env, ctx, id) {
   if (old.read_delay !== readDelay) changes['השהיה לפני קראתי'] = readDelay ? `${readDelay} שניות` : 'אין';
   if (add.length) changes['נמענים שנוספו'] = String(add.length);
   if (remove.length) changes['נמענים שהוסרו'] = String(remove.length);
-  if ((old.theme || '') !== theme) changes['עיצוב'] = theme ? 'חגיגי' : 'רגיל';
+  if ((old.design || null) !== design) changes['עיצוב'] = 'עודכן';
   if ((old.link_url || null) !== linkUrl) changes['קישור'] = linkUrl || 'הוסר';
   if (b.reset) changes['הוצגה שוב לכולם'] = 'כן';
   await logAction(env, request, ctx, { kind: 'admin', action: 'עריכת הודעה', target: title, details: Object.keys(changes).length ? changes : { שינויים: 'אין' } });
@@ -193,7 +211,7 @@ export async function myMessages(request, env, ctx) {
   const url = new URL(request.url);
   const site = url.searchParams.get('site') === 'old' ? 'old' : 'new';
   const { results } = await env.DB.prepare(
-    `SELECT m.id, m.title, m.body, m.important, m.read_delay, m.created_at, m.created_by_name, m.theme, m.link_url, m.link_text, r.seen_at, r.read_at
+    `SELECT m.id, m.title, m.body, m.important, m.read_delay, m.created_at, m.created_by_name, m.theme, m.link_url, m.link_text, m.design, r.seen_at, r.read_at, r.emailed_at, r.emailed_to
      FROM ms_message_recipients r JOIN ms_messages m ON m.id = r.message_id
      WHERE r.account_id = ? AND m.target_site IN (?, 'both')
      ORDER BY (r.read_at IS NULL) DESC, m.id DESC LIMIT 50`,
@@ -278,4 +296,38 @@ async function notifyAdmins(env, { title, from, body, site }) {
     console.error('[reply mail]', e);
     return 'השליחה נכשלה';
   }
+}
+
+// ===== "שלחו לי את ההודעה למייל" – רק אם המנהל אפשר זאת בהודעה, ופעם אחת לכל נמען =====
+export async function emailMessage(request, env, ctx, id) {
+  const row = await env.DB.prepare(
+    `SELECT m.*, r.emailed_at FROM ms_message_recipients r JOIN ms_messages m ON m.id = r.message_id WHERE r.message_id = ? AND r.account_id = ?`,
+  ).bind(id, ctx.account.id).first();
+  if (!row) throw notFound('ההודעה לא נמצאה');
+  let d = {};
+  try { d = JSON.parse(row.design || '{}') || {}; } catch { d = {}; }
+  if (!d.email) throw badRequest('אי אפשר לשלוח את ההודעה הזו למייל');
+  if (row.emailed_at) throw badRequest('ההודעה כבר נשלחה אליכם למייל');
+  const to = String(ctx.account.email || '').trim().toLowerCase();
+  if (!validEmail(to)) throw badRequest('אין כתובת מייל בחשבון שלכם. פנו למנהל המערכת');
+  const cfg = await getConfig(env);
+  if (!mailReady(cfg)) throw badRequest('שליחת מיילים עדיין לא הוגדרה במערכת');
+  // סימון לפני השליחה – כדי שלחיצה כפולה לא תשלח פעמיים
+  const lock = await env.DB.prepare('UPDATE ms_message_recipients SET emailed_at = ?, emailed_to = ? WHERE message_id = ? AND account_id = ? AND emailed_at IS NULL')
+    .bind(israelNow(), to, id, ctx.account.id).run();
+  if (!lock.meta.changes) throw badRequest('ההודעה כבר נשלחה אליכם למייל');
+  const url = /^https?:\/\//.test(row.link_url || '') ? row.link_url : null;
+  try {
+    await sendMail(cfg, {
+      to, subject: row.title, title: row.title, preheader: d.sub || '',
+      paragraphs: [d.sub, row.body, ...(d.feats || []).map((f) => `• ${f.t}${f.d ? ' – ' + f.d : ''}`).join('\n') || null, d.note],
+      button: url ? { label: row.link_text || 'לפרטים', url } : null,
+      note: url ? `הקישור: ${url}` : null,
+    });
+  } catch (e) {
+    await env.DB.prepare('UPDATE ms_message_recipients SET emailed_at = NULL, emailed_to = NULL WHERE message_id = ? AND account_id = ?').bind(id, ctx.account.id).run();
+    throw e;
+  }
+  await logAction(env, request, ctx, { kind: 'auth', action: 'שליחת הודעה למייל', target: row.title, details: { מייל: to } });
+  return json({ sent: true, to, emailed_at: israelNow() });
 }

@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script src="/masechet/netfree-watch.js"></script>
+<script src="/masechet/msg-design.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>ניהול – מסכת של שבת</title>
@@ -85,6 +86,20 @@
   label.f { display:block; font-size:.83rem; color:var(--muted); margin-bottom:5px; }
   .check { display:flex; align-items:center; gap:8px; font-size:.92rem; cursor:pointer; }
   .check input { width:auto; accent-color:var(--accent); }
+  .md-wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start; padding:14px; border:1px solid var(--border); border-radius:14px; background:#f8fafd; }
+  @media (max-width:900px) { .md-wrap { grid-template-columns:1fr; } }
+  .md-ctrl { display:grid; gap:12px; }
+  .md-sw { display:flex; gap:8px; flex-wrap:wrap; }
+  .md-sw button { width:34px; height:34px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1px #cfd6e4; padding:0; cursor:pointer; }
+  .md-sw button.on { box-shadow:0 0 0 2px var(--primary); }
+  .md-ic { display:flex; gap:6px; flex-wrap:wrap; }
+  .md-ic button { width:38px; height:38px; border-radius:10px; border:1px solid var(--border); background:#fff; color:#33405c; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .md-ic button.on { background:var(--primary); color:#fff; border-color:var(--primary); }
+  .md-ic svg, .md-feat svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  .md-feat { display:grid; grid-template-columns:auto 1fr 1.4fr auto; gap:6px; align-items:center; margin-bottom:6px; }
+  .md-feat select { width:auto; }
+  .md-prev { position:sticky; top:10px; }
+  .md-prev-box { border-radius:20px; box-shadow:0 18px 50px rgba(3,27,79,.18); overflow:hidden; }
   .hint { font-size:.8rem; color:var(--muted); margin-top:4px; }
   .secret-state { font-size:.8rem; margin-top:4px; }
   .secret-state.set { color:var(--ok); } .secret-state.unset { color:var(--danger); }
@@ -239,9 +254,6 @@
             <label class="check"><input type="checkbox" id="mImportant"> <b>הודעה חשובה</b> – קופצת על המסך, והמשתמש חייב ללחוץ "קראתי"</label>
             <div class="hint">הודעה רגילה מופיעה כהודעה קטנה בפינת המסך וברשימת ההודעות</div>
           </div>
-          <div class="full">
-            <label class="check"><input type="checkbox" id="mPromo"> <b>עיצוב חגיגי</b> – כרטיס מעוצב ובולט, מתאים להודעה על חידוש (קופץ כמו הודעה חשובה)</label>
-          </div>
           <div>
             <label class="f" for="mLink">קישור לכפתור (לא חובה)</label>
             <input id="mLink" class="ltr" placeholder="https://..." maxlength="500">
@@ -249,6 +261,27 @@
           <div>
             <label class="f" for="mLinkText">טקסט הכפתור</label>
             <input id="mLinkText" maxlength="40" placeholder="לפרטים">
+          </div>
+          <div class="full">
+            <label class="f">עיצוב ההודעה</label>
+            <div class="md-wrap">
+              <div class="md-ctrl">
+                <div><div class="hint" style="margin:0 0 6px">צבע</div><div class="md-sw" id="mdColors"></div></div>
+                <div><div class="hint" style="margin:0 0 6px">אייקון</div><div class="md-ic" id="mdIcons"></div></div>
+                <div class="grid">
+                  <div><label class="f" for="mdBadge">תגית קטנה למעלה</label><input id="mdBadge" maxlength="30" placeholder="למשל: חדש במערכת"></div>
+                  <div><label class="f" for="mdSub">שורת משנה מתחת לכותרת</label><input id="mdSub" maxlength="140"></div>
+                </div>
+                <div>
+                  <label class="f">כרטיסיות (לא חובה)</label>
+                  <div id="mdFeats"></div>
+                  <button type="button" class="secondary" id="mdAddFeat"><i class="fa fa-plus"></i> הוספת כרטיסייה</button>
+                </div>
+                <div><label class="f" for="mdNote">הערה מודגשת (לא חובה)</label><input id="mdNote" maxlength="240"></div>
+                <label class="check"><input type="checkbox" id="mdEmail"> כפתור "שלחו לי את ההודעה למייל" (כל משתמש יכול פעם אחת)</label>
+              </div>
+              <div class="md-prev"><div class="hint" style="margin:0 0 6px">תצוגה מקדימה – כך המשתמשים יראו את ההודעה</div><div class="md-prev-box" id="mdPreview"></div></div>
+            </div>
           </div>
           <div>
             <label class="f" for="mSite">איפה תוצג ההודעה</label>
@@ -1073,6 +1106,43 @@ $('msgRows').addEventListener('click', async (e) => {
     await api('DELETE', 'admin/messages/' + b.dataset.mdel); loadMessages();
   }
 });
+// ===== מעצב ההודעות (msg-design.js) =====
+let md = { color: 'navy', icon: 'msg', feats: [] };
+function mdOpts(sel) { return Object.entries(MsDesign.ICONS).filter(([k]) => k !== 'copy').map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${v[0]}</option>`).join(''); }
+function mdCollect() {
+  return { color: md.color, icon: md.icon, badge: $('mdBadge').value.trim(), sub: $('mdSub').value.trim(), note: $('mdNote').value.trim(), email: $('mdEmail').checked,
+    feats: md.feats.filter((f) => f.t || f.d) };
+}
+function mdPreview() {
+  $('mdPreview').innerHTML = MsDesign.card({ title: $('mTitle').value || 'כותרת ההודעה', body: $('mBody').value, important: $('mImportant').checked,
+    link_url: $('mLink').value.trim(), link_text: $('mLinkText').value.trim(), design: mdCollect() }, { preview: true });
+}
+function mdPaint() {
+  $('mdColors').innerHTML = Object.entries(MsDesign.COLORS).map(([k, c]) => `<button type="button" title="${c[4]}" data-mdc="${k}" class="${md.color === k ? 'on' : ''}" style="background:linear-gradient(135deg,${c[0]},${c[2]})"></button>`).join('');
+  $('mdIcons').innerHTML = Object.entries(MsDesign.ICONS).filter(([k]) => k !== 'copy').map(([k, v]) => `<button type="button" title="${v[0]}" data-mdi="${k}" class="${md.icon === k ? 'on' : ''}">${MsDesign.svg(k)}</button>`).join('');
+  $('mdFeats').innerHTML = md.feats.map((f, i) => `<div class="md-feat" data-i="${i}">
+    <select data-ff="icon">${mdOpts(f.icon)}</select>
+    <input data-ff="t" maxlength="50" placeholder="כותרת" value="${esc(f.t)}">
+    <input data-ff="d" maxlength="120" placeholder="תיאור קצר" value="${esc(f.d)}">
+    <button type="button" class="secondary" data-mdrm="${i}" title="הסרה"><i class="fa fa-trash"></i></button></div>`).join('');
+  mdPreview();
+}
+function mdSet(d) {
+  d = d || {};
+  md = { color: d.color || 'navy', icon: d.icon || 'msg', feats: (d.feats || []).map((f) => ({ icon: f.icon || 'star', t: f.t || '', d: f.d || '' })) };
+  $('mdBadge').value = d.badge || ''; $('mdSub').value = d.sub || ''; $('mdNote').value = d.note || ''; $('mdEmail').checked = !!d.email;
+  mdPaint();
+}
+$('mdColors').addEventListener('click', (e) => { const b = e.target.closest('[data-mdc]'); if (b) { md.color = b.dataset.mdc; mdPaint(); } });
+$('mdIcons').addEventListener('click', (e) => { const b = e.target.closest('[data-mdi]'); if (b) { md.icon = b.dataset.mdi; mdPaint(); } });
+$('mdAddFeat').addEventListener('click', () => { if (md.feats.length < 8) { md.feats.push({ icon: 'star', t: '', d: '' }); mdPaint(); } });
+$('mdFeats').addEventListener('click', (e) => { const b = e.target.closest('[data-mdrm]'); if (b) { md.feats.splice(Number(b.dataset.mdrm), 1); mdPaint(); } });
+$('mdFeats').addEventListener('input', (e) => { const r = e.target.closest('[data-i]'); if (r && e.target.dataset.ff) { md.feats[Number(r.dataset.i)][e.target.dataset.ff] = e.target.value; mdPreview(); } });
+$('mdFeats').addEventListener('change', (e) => { const r = e.target.closest('[data-i]'); if (r && e.target.dataset.ff) { md.feats[Number(r.dataset.i)][e.target.dataset.ff] = e.target.value; mdPreview(); } });
+['mTitle', 'mBody', 'mLink', 'mLinkText', 'mdBadge', 'mdSub', 'mdNote'].forEach((id) => $(id).addEventListener('input', mdPreview));
+['mImportant', 'mdEmail'].forEach((id) => $(id).addEventListener('change', mdPreview));
+mdSet(null);
+
 let editMsgId = null;
 function setAudience(v) {
   document.querySelector(`input[name="mAudience"][value="${v}"]`).checked = true;
@@ -1080,9 +1150,9 @@ function setAudience(v) {
 }
 function resetMsgForm() {
   editMsgId = null;
-  $('mPromo').checked = false; $('mLink').value = ''; $('mLinkText').value = '';
+  $('mLink').value = ''; $('mLinkText').value = '';
   $('mTitle').value = ''; $('mBody').value = ''; $('mImportant').checked = false; $('mDelay').value = '0'; $('mSite').value = 'new';
-  $('mReset').checked = false; setAudience('all');
+  $('mReset').checked = false; setAudience('all'); mdSet(null);
   document.querySelectorAll('#mRecipients input').forEach((i) => { i.checked = false; });
   $('mHead').textContent = 'הודעה חדשה';
   $('mSend').innerHTML = '<i class="fa fa-paper-plane"></i> שליחה';
@@ -1092,11 +1162,13 @@ async function editMessage(id) {
   const r = await api('GET', 'admin/messages/' + id);
   const m = r.message;
   editMsgId = id;
-  $('mTitle').value = m.title; $('mBody').value = m.body; $('mImportant').checked = !!m.important; $('mPromo').checked = m.theme === 'promo'; $('mLink').value = m.link_url || ''; $('mLinkText').value = m.link_text || '';
+  $('mTitle').value = m.title; $('mBody').value = m.body; $('mImportant').checked = !!m.important; $('mLink').value = m.link_url || ''; $('mLinkText').value = m.link_text || '';
+  let dsg = null; try { dsg = m.design ? JSON.parse(m.design) : null; } catch (x) { dsg = null; }
   $('mSite').value = m.target_site || 'new'; $('mDelay').value = String(m.read_delay || 0); $('mReset').checked = false;
   const ids = new Set(r.recipients.map((x) => String(x.account_id)));
   document.querySelectorAll('#mRecipients input').forEach((i) => { i.checked = ids.has(i.value); });
   setAudience(m.audience === 'selected' ? 'selected' : 'all');
+  mdSet(dsg);
   $('mHead').textContent = 'עריכת הודעה';
   $('mSend').innerHTML = '<i class="fa fa-save"></i> שמירת שינויים';
   $('mCancel').classList.remove('hidden'); $('mResetRow').classList.remove('hidden');
@@ -1108,8 +1180,8 @@ $('msgForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const audience = document.querySelector('input[name="mAudience"]:checked').value;
   const body = {
-    title: $('mTitle').value, body: $('mBody').value, important: $('mImportant').checked || $('mPromo').checked, audience,
-    theme: $('mPromo').checked ? 'promo' : '', link_url: $('mLink').value.trim(), link_text: $('mLinkText').value.trim(),
+    title: $('mTitle').value, body: $('mBody').value, important: $('mImportant').checked, audience,
+    design: mdCollect(), link_url: $('mLink').value.trim(), link_text: $('mLinkText').value.trim(),
     target_site: $('mSite').value, read_delay: Number($('mDelay').value) || 0,
     recipients: [...document.querySelectorAll('#mRecipients input:checked')].map((i) => Number(i.value)),
     reset: $('mReset').checked,

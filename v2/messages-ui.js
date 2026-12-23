@@ -65,38 +65,11 @@
       .msm-float { position: fixed; bottom: 18px; left: 18px; z-index: 9500; width: 52px; height: 52px; border-radius: 50%; border: none; background: #031b4f; color: #fff; font-size: 1.3rem; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
       .msm-badge { position: absolute; top: -6px; left: -6px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: #dc3545; color: #fff; font-size: 11px; font-weight: 700; line-height: 19px; text-align: center; }
       .msm-empty { color: #6c757d; text-align: center; padding: 20px; }
-      .msm-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 7px 16px; border-radius: 8px; background: #f2b632; color: #1d2433; font-weight: 700; text-decoration: none; font-size: .92rem; }
-      /* הודעה חגיגית (פרסומת) */
-      .msm-promo .msm-card { width: min(560px, 100%); border-radius: 22px; animation: msmPop .45s cubic-bezier(.2,.9,.3,1.25); }
-      .msm-promo-hero { position: relative; overflow: hidden; padding: 30px 26px 26px; text-align: center; color: #fff; background: radial-gradient(circle at 15% 0%, #2f5fd0 0%, transparent 55%), radial-gradient(circle at 100% 100%, #c98a12 0%, transparent 50%), linear-gradient(135deg, #0b2259 0%, #163a8f 60%, #1d47a8 100%); }
-      .msm-promo-hero::before, .msm-promo-hero::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255,255,255,.07); }
-      .msm-promo-hero::before { width: 220px; height: 220px; top: -90px; left: -60px; }
-      .msm-promo-hero::after { width: 140px; height: 140px; bottom: -60px; right: -30px; }
-      .msm-promo-badge { display: inline-block; position: relative; padding: 4px 14px; border-radius: 20px; background: linear-gradient(90deg, #f7cf5a, #f2a81d); color: #3b2a00; font-size: .78rem; font-weight: 800; letter-spacing: .04em; box-shadow: 0 4px 14px rgba(242,168,29,.45); }
-      .msm-promo-icon { position: relative; width: 74px; height: 74px; margin: 16px auto 12px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); box-shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.2); animation: msmFloat 3s ease-in-out infinite; }
-      .msm-promo-title { position: relative; font-size: 1.55rem; font-weight: 800; line-height: 1.3; margin: 0; }
-      .msm-promo-body { padding: 20px 22px 6px; }
-      .msm-promo-body .msm-text { font-size: 1rem; line-height: 1.85; }
-      .msm-promo-cta { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px 0 6px; padding: 13px 20px; border-radius: 14px; background: linear-gradient(90deg, #f7cf5a, #f2a81d); color: #2b1f00; font-weight: 800; font-size: 1.05rem; text-decoration: none; box-shadow: 0 10px 24px rgba(242,168,29,.4); transition: transform .15s, box-shadow .15s; }
-      .msm-promo-cta:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(242,168,29,.5); }
-      .msm-promo .msm-foot { border-top: none; background: #fff; padding: 6px 24px 20px; }
-      .msm-promo-sub { position: relative; margin: 8px 0 0; color: #c9d5f3; font-size: .98rem; }
-      .msm-feats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-      @media (max-width: 520px) { .msm-feats { grid-template-columns: 1fr; } }
-      .msm-feat { display: flex; gap: 11px; align-items: flex-start; padding: 12px; border-radius: 14px; background: linear-gradient(180deg, #f7f9fe, #fff); border: 1px solid #e6ebf6; }
-      .msm-feat-ic { flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #163a8f, #2f5fd0); color: #fff; box-shadow: 0 6px 14px rgba(22,58,143,.25); }
-      .msm-feat-ic svg, .msm-promo-icon svg, .msm-note svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-      .msm-promo-icon svg { width: 36px; height: 36px; }
-      .msm-feat b { display: block; font-size: .95rem; color: #0b2259; }
-      .msm-feat span { font-size: .84rem; color: #5b6478; line-height: 1.45; }
-      .msm-note { display: flex; gap: 10px; align-items: center; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #fff8e6; border: 1px solid #f3dca0; color: #6b4e00; font-size: .9rem; }
-      .msm-note svg { color: #c48a00; flex-shrink: 0; }
-      .msm-pin { border-radius: 14px; overflow: hidden; border: 1px solid #e6ebf6; margin-bottom: 8px; }
-      .msm-pin .msm-promo-hero { padding: 20px 18px 18px; }
-      .msm-pin .msm-promo-icon { width: 56px; height: 56px; margin: 12px auto 8px; border-radius: 16px; }
-      .msm-pin .msm-promo-title { font-size: 1.25rem; }
-      .msm-pin .msm-promo-body { padding: 14px 14px 4px; background: #fff; }
-      .msm-pin .msm-promo-cta { margin: 14px 0 10px; }
+      .msm-designed .msm-card { width: min(560px, 100%); border-radius: 22px; background: #fff; animation: msmPop .45s cubic-bezier(.2,.9,.3,1.25); }
+      .msm-designed .msm-card > .msd { border-radius: 0; flex-shrink: 0; }
+      .msm-designed .msm-scroll { overflow: auto; }
+      .msm-designed .msm-extra { padding: 0 20px 6px; }
+      .msm-designed .msm-foot { border-top: 1px solid #eef1f6; background: #fff; padding: 10px 20px 16px; }
       @keyframes msmPop { from { opacity: 0; transform: scale(.85) translateY(20px); } to { opacity: 1; transform: none; } }
       @keyframes msmFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }`;
     const st = document.createElement('style');
@@ -163,107 +136,51 @@
     });
   }
 
-  // ===== הודעה חשובה – קופצת =====
-  function safeUrl(u) { return /^https?:\/\//.test(u || '') ? u : ''; }
-  function linkHtml(m) {
-    const u = safeUrl(m.link_url);
-    return u ? `<a class="msm-link" href="${esc(u)}" target="_blank" rel="noopener">${esc(m.link_text || 'לפרטים')} ←</a>` : '';
-  }
-
-  // אייקונים לכרטיס החגיגי (לפי מילות מפתח בכותרת של כל שורה)
-  const IC = {
-    list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
-    chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/>',
-    trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a4 4 0 0 1-3 4M7 5H4v2a4 4 0 0 0 3 4"/>',
-    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
-    card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
-    user: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3M14 9h4M14 13h4"/>',
-    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/>',
-    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
-  };
-  const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k] || IC.star}</svg>`;
-  function featIcon(t) {
-    if (/מבחן|מבחנים|שאל/.test(t)) return 'list';
-    if (/ציון|ציונים|מגמ|ממוצע/.test(t)) return 'chart';
-    if (/זכי|הגרל/.test(t)) return 'trophy';
-    if (/כרטיס|יתרה|טעינ/.test(t)) return 'card';
-    if (/כניסה|מאובטח|אבטח|סיסמ/.test(t)) return 'shield';
-    return 'star';
-  }
-  // גוף ההודעה: שורה ראשונה = כותרת משנה; "• כותרת|תיאור" = כרטיסיית תכונה; שאר השורות = הערה מודגשת
-  function promoBody(text) {
-    const lines = String(text || '').split('\n').map((l) => l.trim()).filter(Boolean);
-    const sub = lines.length && !/^[•\-*]/.test(lines[0]) ? lines.shift() : '';
-    const feats = [], notes = [];
-    lines.forEach((l) => {
-      const m = l.match(/^[•\-*]\s*(.+)$/);
-      if (m) { const [t, d] = m[1].split('|'); feats.push({ t: t.trim(), d: (d || '').trim() }); } else notes.push(l);
-    });
-    return {
-      sub,
-      html: `${feats.length ? `<div class="msm-feats">${feats.map((f) => `<div class="msm-feat"><div class="msm-feat-ic">${svg(featIcon(f.t + ' ' + f.d))}</div><div><b>${esc(f.t)}</b>${f.d ? `<span>${esc(f.d)}</span>` : ''}</div></div>`).join('')}</div>` : ''}
-        ${notes.map((n) => `<div class="msm-note">${svg('spark')}<div>${esc(n)}</div></div>`).join('')}`,
-    };
-  }
-
-  // אותו עיצוב, בתוך רשימת ההודעות
-  function promoInline(m) {
-    const pb = promoBody(m.body);
-    const u = safeUrl(m.link_url);
-    return `<div class="msm-pin"><div class="msm-promo-hero"><span class="msm-promo-badge">חדש במערכת</span>
-      <div class="msm-promo-icon">${svg('user')}</div><h3 class="msm-promo-title">${esc(m.title)}</h3>${pb.sub ? `<p class="msm-promo-sub">${esc(pb.sub)}</p>` : ''}</div>
-      <div class="msm-promo-body">${pb.html}${u ? `<a class="msm-promo-cta" href="${esc(u)}" target="_blank" rel="noopener">${esc(m.link_text || 'לפרטים')} <span aria-hidden="true">←</span></a>` : ''}</div></div>`;
-  }
-
-  // הודעה חגיגית – כרטיס מעוצב עם כפתור
-  function showPromo(m) {
-    popupShown.add(m.id);
-    const ov = document.createElement('div');
-    ov.className = 'msm msm-overlay msm-promo';
-    ov.dataset.msgId = String(m.id);
-    ov.setAttribute('role', 'dialog');
-    const u = safeUrl(m.link_url);
-    const pb = promoBody(m.body);
-    ov.innerHTML = `
-      <div class="msm-card">
-        <div class="msm-promo-hero">
-          <span class="msm-promo-badge">חדש במערכת</span>
-          <div class="msm-promo-icon">${svg('user')}</div>
-          <h2 class="msm-promo-title">${esc(m.title)}</h2>
-          ${pb.sub ? `<p class="msm-promo-sub">${esc(pb.sub)}</p>` : ''}
-        </div>
-        <div class="msm-promo-body">
-          ${pb.html}
-          ${u ? `<a class="msm-promo-cta" href="${esc(u)}" target="_blank" rel="noopener">${esc(m.link_text || 'לפרטים')} <span aria-hidden="true">←</span></a>` : ''}
-        </div>
-        <div class="msm-foot"><span class="msm-meta" style="margin:0">${esc(m.created_by_name || '')}</span><span class="msm-read"></span></div>
-      </div>`;
-    document.body.appendChild(ov);
-    ov.querySelector('.msm-read').appendChild(readButton(m, () => ov.remove()));
-  }
-
+  // ===== הודעה חשובה – קופצת, בכרטיס המעוצב (msg-design.js) =====
   function showImportant(m) {
-    if (m.theme === 'promo') return showPromo(m);
     popupShown.add(m.id);
     const ov = document.createElement('div');
-    ov.className = 'msm msm-overlay';
+    ov.className = 'msm msm-overlay msm-designed';
     ov.dataset.msgId = String(m.id);
     ov.setAttribute('role', 'alertdialog');
     ov.innerHTML = `
-      <div class="msm-card">
-        <div class="msm-head imp"><span>⚠ ${esc(m.title)}</span></div>
-        <div class="msm-body">
-          <div class="msm-text">${esc(m.body)}</div>${linkHtml(m)}
+      <div class="msm-card"><div class="msm-scroll">
+        ${MsDesign.card(m, { emailable: true })}
+        <div class="msm-extra">
           <div class="msm-meta">${esc(m.created_by_name || '')} · ${esc(m.created_at)}</div>
           <div class="msm-thread-wrap">${threadHtml(m)}</div>
           ${replyBox(m)}
-        </div>
+        </div></div>
         <div class="msm-foot"><span class="msm-meta" style="margin:0">יש לאשר שקראתם את ההודעה</span><span class="msm-read"></span></div>
       </div>`;
     document.body.appendChild(ov);
     ov.querySelector('.msm-read').appendChild(readButton(m, () => ov.remove()));
     bindReplies(ov);
   }
+
+  // "שלחו לי את ההודעה למייל" – פעם אחת לכל הודעה
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-msd-email]');
+    if (!b || b.disabled) return;
+    const id = Number(b.dataset.msdEmail);
+    b.disabled = true;
+    const html = b.innerHTML;
+    b.innerHTML = 'שולח…';
+    try {
+      const d = await call('POST', `messages/${id}/email`);
+      const m = messages.find((x) => x.id === id);
+      if (m) { m.emailed_at = d.emailed_at; m.emailed_to = d.to; }
+      document.querySelectorAll(`[data-msd-email="${id}"]`).forEach((x) => {
+        x.className = 'msd-mini done';
+        x.innerHTML = `${MsDesign.svg('check')} נשלח ל-${esc(d.to)}`;
+        if (x.nextElementSibling && x.nextElementSibling.tagName === 'SMALL') x.nextElementSibling.remove();
+      });
+    } catch (err) {
+      b.disabled = false;
+      b.innerHTML = html;
+      alert(err.message);
+    }
+  });
 
   // ===== הודעה רגילה חדשה – בפינה =====
   function showToast(list) {
@@ -310,10 +227,10 @@
     if (!messages.length) { body.innerHTML = '<div class="msm-empty">אין הודעות</div>'; return; }
     body.innerHTML = messages.map((m) => `
       <details class="msm-item ${m.read_at ? '' : 'unread'}" data-id="${m.id}" ${openIds.has(String(m.id)) ? 'open' : ''}>
-        <summary><b>${m.theme === 'promo' ? '✨ ' : m.important ? '<span style="color:#dc3545">⚠</span> ' : ''}${esc(m.title)}</b>
+        <summary><b>${m.important ? '<span style="color:#dc3545">⚠</span> ' : ''}${esc(m.title)}</b>
           <span class="msm-meta" style="margin:0; white-space:nowrap">${esc(m.created_at)}</span></summary>
         <div class="msm-inner">
-          ${m.theme === 'promo' ? promoInline(m) : `<div class="msm-text">${esc(m.body)}</div>${linkHtml(m)}`}
+          ${MsDesign.card(m, { inline: true, emailable: true })}
           <div class="msm-meta">${esc(m.created_by_name || '')}${m.read_at ? ' · נקראה ' + esc(m.read_at) : ''}</div>
           ${threadHtml(m)}
           ${replyBox(m)}
