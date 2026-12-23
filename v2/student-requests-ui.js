@@ -11,6 +11,16 @@
   const FILTERS = [['active', 'פעילות'], ['open', 'ממתינות'], ['answered', 'נענו'], ['approved', 'אושרו'], ['rejected', 'נדחו'], ['closed', 'סגורות'], ['all', 'הכול']];
   const KIND_ICON = { details: 'fa-id-card-o', exam: 'fa-pencil-square-o', general: 'fa-comment-o' };
   const $ = (id) => document.getElementById(id);
+  // רשימת הלקוחות של האתר (משתנה גלובלי של app.js – לא נמצא על window)
+  const clientsMap = () => { try { return globalClientsMap || {}; } catch (e) { return window.globalClientsMap || {}; } }; // eslint-disable-line no-undef
+  function openCard(zeout) {
+    const fn = typeof openClientCard === 'function' ? openClientCard : window.openClientCard; // eslint-disable-line no-undef
+    if (!clientsMap()[zeout] || typeof fn !== 'function') {
+      alert(Object.keys(clientsMap()).length ? 'מספר הזהות הזה לא נמצא בקובץ הלקוחות' : 'רשימת הלקוחות עדיין נטענת, נסו שוב בעוד רגע');
+      return;
+    }
+    fn(zeout);
+  }
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let filter = 'active', query = '', list = [], counts = {}, selId = null, busy = false, loaded = false;
 
@@ -62,6 +72,7 @@
       .rqv-empty i { font-size: 2.6rem; color: #cdd4e3; display: block; margin-bottom: 10px; }
       .rqv-dh { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid #eef1f6; flex-wrap: wrap; }
       .rqv-dh .av { width: 48px; height: 48px; border-radius: 14px; font-size: 1.15rem; }
+      .rqv-name { color: inherit; text-decoration: none; } .rqv-name:hover { color: #1e4398; text-decoration: underline; }
       .rqv-dh h3 { margin: 0; font-size: 1.15rem; }
       .rqv-dh .sub { color: #6c757d; font-size: .86rem; margin-top: 2px; }
       .rqv-dh .acts { margin-right: auto; display: flex; gap: 6px; flex-wrap: wrap; }
@@ -174,15 +185,13 @@
         }).join('')}</tbody></table></div>`;
     }
     const msgs = r.msgs.map((m) => `<div class="rqv-bub ${m.sender}"><small>${m.sender === 'student' ? esc(r.name || 'הנבחן') : esc(m.author)} · ${esc(m.created_at)}</small>${esc(m.body)}</div>`).join('');
-    const hasCard = window.globalClientsMap && window.globalClientsMap[r.zeout] && window.openClientCard;
     return `
       <div class="rqv-dh">
         <div class="rqv-av av ${r.kind}">${esc(initials(r.name))}</div>
-        <div><h3>${esc(r.name || 'נבחן')}</h3><div class="sub"><span dir="ltr">${esc(r.zeout)}</span> · <i class="fa ${KIND_ICON[r.kind] || 'fa-comment-o'}"></i> ${esc(r.kind_name)} · נפתחה ${esc(r.created_at)}</div></div>
+        <div><h3><a href="#" data-act="card" class="rqv-name" title="פתיחת כרטיס הלקוח">${esc(r.name || 'נבחן')}</a></h3><div class="sub"><span dir="ltr">${esc(r.zeout)}</span> · <i class="fa ${KIND_ICON[r.kind] || 'fa-comment-o'}"></i> ${esc(r.kind_name)} · נפתחה ${esc(r.created_at)}</div></div>
         <div class="acts">
           <span class="rqv-st ${r.status}" style="align-self:center">${esc(r.status_name)}</span>
-          ${hasCard ? '<button class="rqv-btn sec sm" data-act="card"><i class="fa fa-address-card-o"></i> כרטיס לקוח</button>' : ''}
-          <a class="rqv-btn sec sm" target="_blank" rel="noopener" href="/masechet/api/clients/personal-area?zeout=${encodeURIComponent(r.zeout)}"><i class="fa fa-external-link"></i> לאזור האישי</a>
+          <button class="rqv-btn sm" data-act="card"><i class="fa fa-address-card-o"></i> פתיחת כרטיס לקוח</button>
         </div>
       </div>
       <div class="rqv-sec" style="border-bottom:none"><h4><i class="fa fa-tag"></i> ${esc(r.subject || r.kind_name)}</h4></div>
@@ -221,7 +230,7 @@
     if (busy) return;
     const r = list.find((x) => x.id === selId);
     if (!r) return;
-    if (action === 'card') { window.openClientCard(r.zeout); return; }
+    if (action === 'card') { openCard(r.zeout); return; }
     const ta = box.querySelector('[data-reply]');
     const note = ta.value.trim();
     const err = box.querySelector('[data-err]');
@@ -262,7 +271,7 @@
     const s = e.target.closest('[data-sel]');
     if (s) { select(Number(s.dataset.sel)); return; }
     const a = e.target.closest('[data-act]');
-    if (a) { act(a.dataset.act, a.closest('.rqv-reply') || $('rqvDetail')); }
+    if (a) { e.preventDefault(); act(a.dataset.act, a.closest('.rqv-reply') || $('rqvDetail')); }
   }
 
   // פתיחת פנייה מסוימת בלשונית (מכרטיס הלקוח)
@@ -291,8 +300,7 @@
     if (z !== zeout) return; // נפתח כרטיס אחר בינתיים
     const open = items.filter((r) => ['open', 'answered'].includes(r.status)).length;
     if (cnt && items.length) { cnt.textContent = String(open || items.length); cnt.style.background = open ? '#dc3545' : '#8a94aa'; cnt.style.display = ''; }
-    box.innerHTML = `<div class="rqc-head"><div><b>פניות מהאזור האישי</b> <span class="rqv-meta">${items.length ? `${items.length} פניות${open ? `, ${open} פעילות` : ''}` : ''}</span></div>
-      <a class="rqv-btn sec sm" target="_blank" rel="noopener" href="/masechet/api/clients/personal-area?zeout=${encodeURIComponent(zeout)}"><i class="fa fa-external-link"></i> לאזור האישי</a></div>
+    box.innerHTML = `<div class="rqc-head"><div><b>פניות מהאזור האישי</b> <span class="rqv-meta">${items.length ? `${items.length} פניות${open ? `, ${open} פעילות` : ''}` : ''}</span></div></div>
       ${items.length ? items.map((r) => `<div class="rqc-item" data-open-rq="${r.id}">
           <div class="rqv-av ${r.kind}" style="width:36px;height:36px;border-radius:10px"><i class="fa ${KIND_ICON[r.kind] || 'fa-comment-o'}"></i></div>
           <div class="rqv-it"><div class="n">${r.unread ? '<span class="rqv-dot"></span>' : ''}<span>${esc(r.subject || r.kind_name)}</span></div>
