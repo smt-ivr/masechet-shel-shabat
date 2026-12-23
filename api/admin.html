@@ -98,6 +98,58 @@
   .md-ic svg, .md-feat svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
   .md-feat { display:grid; grid-template-columns:auto 1fr 1.4fr auto; gap:6px; align-items:center; margin-bottom:6px; }
   .md-feat select { width:auto; }
+  dialog.wide-dlg { width:min(1180px, calc(100% - 32px)); }
+  dialog.wide-dlg .dlg-body { max-height:82vh; }
+  .mdl-actions { display:flex; gap:6px; align-items:center; }
+  .mdl-grid { display:grid; grid-template-columns:minmax(0,420px) minmax(0,1fr); gap:20px; align-items:start; }
+  @media (max-width:900px) { .mdl-grid { grid-template-columns:1fr; } }
+  .mdl-prev { position:sticky; top:0; }
+  .mdl-tags { margin-top:10px; display:flex; flex-wrap:wrap; gap:4px; }
+  .mdl-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(110px,1fr)); gap:10px; margin-bottom:16px; }
+  .mdl-stat { border:1px solid var(--border); border-radius:12px; padding:12px; background:#fff; }
+  .mdl-stat .k { font-size:.78rem; color:var(--muted); display:flex; gap:6px; align-items:center; }
+  .mdl-stat .v { font-size:1.45rem; font-weight:700; margin-top:2px; }
+  .mdl-stat .bar { height:5px; border-radius:3px; background:#eef1f6; margin-top:6px; overflow:hidden; }
+  .mdl-stat .bar i { display:block; height:100%; background:var(--ok); border-radius:3px; }
+  .mdl-h { margin:4px 0 8px; font-size:.95rem; }
+  .msg-list { display:grid; gap:10px; }
+  .msg-row { display:grid; grid-template-columns:52px minmax(0,1fr) auto; gap:14px; align-items:center; padding:14px 16px; background:#fff; border:1px solid var(--border); border-radius:14px; cursor:pointer; transition:border-color .15s, box-shadow .15s, transform .15s; }
+  .msg-row:hover { border-color:#b9c8ef; box-shadow:0 8px 24px rgba(3,27,79,.08); transform:translateY(-1px); }
+  .msg-ic { width:52px; height:52px; border-radius:15px; display:flex; align-items:center; justify-content:center; color:#fff; box-shadow:0 6px 16px rgba(0,0,0,.15); }
+  .msg-ic svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  .msg-row .t { font-weight:600; font-size:1rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .msg-row .d { color:var(--muted); font-size:.85rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px; }
+  .msg-row .m { margin-top:6px; display:flex; flex-wrap:wrap; gap:2px; align-items:center; }
+  .msg-prog { min-width:150px; text-align:left; font-size:.82rem; color:var(--muted); }
+  .msg-prog .bar { height:6px; border-radius:3px; background:#eef1f6; margin:5px 0 3px; overflow:hidden; }
+  .msg-prog .bar i { display:block; height:100%; background:var(--ok); }
+  .msg-empty { text-align:center; padding:50px 20px; color:var(--muted); background:#fff; border:1px dashed var(--border); border-radius:14px; }
+  #msgFormDlg .dlg-body { padding:0; max-height:none; }
+  .mf-main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,460px); gap:0; max-height:calc(86vh - 130px); }
+  @media (max-width:950px) { .mf-main { grid-template-columns:1fr; max-height:none; } }
+  .mf-fields { padding:20px 22px; overflow:auto; display:grid; gap:14px; align-content:start; }
+  .mf-prev { padding:20px 22px; background:#f4f6fb; border-right:1px solid var(--border); overflow:auto; }
+  .mf-fields textarea#mBody { min-height:150px; resize:vertical; }
+  .mf-fields textarea#mBody.code { direction:ltr; text-align:left; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.85rem; min-height:220px; }
+  .mf-label-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+  .seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  .seg button { border:none; border-radius:0; background:#fff; color:var(--muted); padding:4px 12px; font-size:.8rem; }
+  .seg button.on { background:var(--primary); color:#fff; }
+  .mf-imp { padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:#fff; }
+  .mf-sec { border:1px solid var(--border); border-radius:12px; background:#fff; }
+  .mf-sec > summary { list-style:none; cursor:pointer; padding:12px 14px; font-weight:600; display:flex; align-items:center; gap:8px; }
+  .mf-sec > summary::-webkit-details-marker { display:none; }
+  .mf-sec > summary::after { content:'\f107'; font-family:FontAwesome; margin-right:auto; color:var(--muted); transition:transform .2s; }
+  .mf-sec[open] > summary::after { transform:rotate(180deg); }
+  .mf-sec > summary i { color:var(--primary); width:16px; text-align:center; }
+  .mf-sum { font-weight:400; color:var(--muted); font-size:.82rem; }
+  .mf-body { padding:4px 14px 14px; display:grid; gap:12px; }
+  .mf-foot { display:flex; gap:8px; align-items:center; justify-content:flex-end; padding:14px 22px; border-top:1px solid var(--border); background:#fff; border-radius:0 0 16px 16px; }
+  .mf-foot .msg { margin-left:auto !important; }
+  .dlg-head .mdl-actions button.small { font-size:.84rem; padding:5px 11px; border:1px solid var(--border); border-radius:8px; background:#fff; color:var(--primary); }
+  .dlg-head .mdl-actions button.danger { color:var(--danger); border-color:#f1c4c4; }
+  .dlg-head .mdl-actions button[data-close] { font-size:1.4rem; border:none; padding:0 6px; color:var(--muted); }
+  .msd-html img { max-width:100%; height:auto; }
   .md-opts { display:grid; gap:8px; padding:12px; border:1px solid var(--border); border-radius:12px; background:#fff; }
   .md-max { padding-right:26px; color:var(--muted); }
   .md-max.off { opacity:.45; pointer-events:none; }
@@ -247,85 +299,12 @@
 
     <!-- הודעות -->
     <section id="tab-messages" class="hidden">
-      <form id="msgForm" class="card">
-        <h2 id="mHead">הודעה חדשה</h2>
-        <p class="sub">ההודעה תופיע למשתמשים באתר. אפשר לראות מי ראה ומי קרא</p>
-        <div class="grid">
-          <div class="full"><label class="f" for="mTitle">כותרת</label><input id="mTitle" maxlength="120" required></div>
-          <div class="full"><label class="f" for="mBody">תוכן</label><textarea id="mBody" maxlength="4000" required style="min-height:120px"></textarea></div>
-          <div class="full">
-            <label class="check"><input type="checkbox" id="mImportant"> <b>הודעה חשובה</b> – קופצת על המסך, והמשתמש חייב ללחוץ "קראתי"</label>
-            <div class="hint">הודעה רגילה מופיעה כהודעה קטנה בפינת המסך וברשימת ההודעות</div>
-          </div>
-          <div>
-            <label class="f" for="mLink">קישור לכפתור (לא חובה)</label>
-            <input id="mLink" class="ltr" placeholder="https://..." maxlength="500">
-          </div>
-          <div>
-            <label class="f" for="mLinkText">טקסט הכפתור</label>
-            <input id="mLinkText" maxlength="40" placeholder="לפרטים">
-          </div>
-          <div class="full">
-            <label class="f">עיצוב ההודעה</label>
-            <div class="md-wrap">
-              <div class="md-ctrl">
-                <div><div class="hint" style="margin:0 0 6px">צבע</div><div class="md-sw" id="mdColors"></div></div>
-                <div><div class="hint" style="margin:0 0 6px">אייקון</div><div class="md-ic" id="mdIcons"></div></div>
-                <div class="grid">
-                  <div><label class="f" for="mdBadge">תגית קטנה למעלה</label><input id="mdBadge" maxlength="30" placeholder="למשל: חדש במערכת"></div>
-                  <div><label class="f" for="mdSub">שורת משנה מתחת לכותרת</label><input id="mdSub" maxlength="140"></div>
-                </div>
-                <div>
-                  <label class="f">כרטיסיות (לא חובה)</label>
-                  <div id="mdFeats"></div>
-                  <button type="button" class="secondary" id="mdAddFeat"><i class="fa fa-plus"></i> הוספת כרטיסייה</button>
-                </div>
-                <div><label class="f" for="mdNote">הערה מודגשת (לא חובה)</label><input id="mdNote" maxlength="240"></div>
-                <div class="md-opts">
-                  <label class="check"><input type="checkbox" id="mdReplies" checked> אפשר להשיב להודעה</label>
-                  <label class="check"><input type="checkbox" id="mdEmail"> כפתור "שלחו לי את ההודעה למייל"</label>
-                  <label class="check md-max" id="mdMaxRow">כל משתמש יכול לשלוח <input id="mdEmailMax" type="number" min="1" max="10" value="1" class="ltr" style="width:64px; margin:0 6px"> פעמים</label>
-                </div>
-              </div>
-              <div class="md-prev"><div class="hint" style="margin:0 0 6px">תצוגה מקדימה – כך המשתמשים יראו את ההודעה</div><div class="md-prev-box" id="mdPreview"></div></div>
-            </div>
-          </div>
-          <div>
-            <label class="f" for="mSite">איפה תוצג ההודעה</label>
-            <select id="mSite">
-              <option value="new">באתר החדש</option>
-              <option value="old">באתר הישן</option>
-              <option value="both">בשני האתרים</option>
-            </select>
-          </div>
-          <div>
-            <label class="f" for="mDelay">אפשר ללחוץ "קראתי" אחרי (שניות)</label>
-            <input id="mDelay" type="number" min="0" max="300" value="0" class="ltr">
-            <div class="hint">0 = מיד. עד אז הכפתור נעול ומוצגת ספירה לאחור</div>
-          </div>
-          <div class="full">
-            <label class="f">נמענים</label>
-            <div style="display:flex; gap:20px; flex-wrap:wrap">
-              <label class="check"><input type="radio" name="mAudience" value="all" checked> כל המשתמשים</label>
-              <label class="check"><input type="radio" name="mAudience" value="selected"> משתמשים מסוימים</label>
-            </div>
-            <div id="mRecipients" class="perm-grid hidden" style="margin-top:10px"></div>
-          </div>
-        </div>
-        <div id="mResetRow" class="hidden" style="margin-top:12px">
-          <label class="check"><input type="checkbox" id="mReset"> <b>להציג שוב לכולם כהודעה חדשה</b></label>
-          <div class="hint">מאפס את "נמסרה" ו"נקראה" – ההודעה תקפוץ / תופיע שוב אצל כל הנמענים. בלי הסימון – רק הטקסט מתעדכן אצלם</div>
-        </div>
-        <div style="margin-top:14px; display:flex; gap:8px"><button type="submit" id="mSend"><i class="fa fa-paper-plane"></i> שליחה</button><button type="button" id="mCancel" class="secondary hidden">ביטול עריכה</button></div>
-        <div class="msg" id="msgMsg"></div>
-      </form>
-      <div class="card">
-        <h2>הודעות שנשלחו</h2>
-        <div class="table-wrap"><table>
-          <thead><tr><th>נשלחה</th><th>כותרת</th><th>סוג</th><th>נמסרה / נקראה</th><th>תשובות</th><th></th></tr></thead>
-          <tbody id="msgRows"></tbody>
-        </table></div>
+      <div class="page-head">
+        <div><h2>הודעות</h2><p>הודעות מעוצבות למשתמשי האתר – עם אישורי מסירה וקריאה, תשובות ושליחה למייל</p></div>
+        <button type="button" id="mNewBtn"><i class="fa fa-plus"></i> הודעה חדשה</button>
       </div>
+      <div class="msg" id="msgPageMsg"></div>
+      <div id="msgList" class="msg-list"></div>
     </section>
 
     <!-- יומן פעולות -->
@@ -736,14 +715,110 @@
 </dialog>
 
 <!-- פרטי הודעה -->
-<dialog id="msgDlg" style="width:min(620px, calc(100% - 32px))">
-  <div class="dlg-head"><h3 id="msgDlgTitle">הודעה</h3><button type="button" data-close aria-label="סגירה">×</button></div>
+<dialog id="msgDlg" class="wide-dlg">
+  <div class="dlg-head"><h3 id="msgDlgTitle">הודעה</h3>
+    <div class="mdl-actions">
+      <button type="button" class="secondary small" id="mdlEdit"><i class="fa fa-pencil"></i> עריכה</button>
+      <button type="button" class="secondary small" id="mdlReset" title="ההודעה תקפוץ / תופיע שוב אצל כל הנמענים"><i class="fa fa-repeat"></i> הצגה מחדש לכולם</button>
+      <button type="button" class="danger small" id="mdlDel"><i class="fa fa-trash"></i> מחיקה</button>
+      <button type="button" data-close aria-label="סגירה">×</button>
+    </div></div>
   <div class="dlg-body">
-    <div id="msgDlgBody" style="white-space:pre-line; background:#f8f9fb; border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:14px"></div>
-    <table>
-      <thead><tr><th>משתמש</th><th>נמסרה</th><th>קרא</th></tr></thead>
-      <tbody id="msgDlgRows"></tbody>
-    </table>
+    <div class="mdl-grid">
+      <div class="mdl-prev"><div class="hint" style="margin:0 0 8px">כך ההודעה מוצגת</div><div class="md-prev-box" id="msgDlgPreview"></div><div class="mdl-tags" id="msgDlgTags"></div></div>
+      <div>
+        <div class="mdl-stats" id="msgDlgStats"></div>
+        <h4 class="mdl-h">נמענים</h4>
+        <div class="table-wrap"><table>
+          <thead><tr><th>משתמש</th><th>נמסרה</th><th>קרא</th><th>מייל</th></tr></thead>
+          <tbody id="msgDlgRows"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="msgFormDlg" class="wide-dlg">
+  <div class="dlg-head"><h3 id="mHead">הודעה חדשה</h3><button type="button" data-close aria-label="סגירה">×</button></div>
+  <div class="dlg-body">
+      <form id="msgForm" class="mf">
+        <div class="mf-main">
+          <div class="mf-fields">
+            <div><label class="f" for="mTitle">כותרת</label><input id="mTitle" maxlength="120" required placeholder="על מה ההודעה?"></div>
+            <div>
+              <div class="mf-label-row"><label class="f" for="mBody" style="margin:0">תוכן</label>
+                <div class="seg" role="group"><button type="button" data-bodymode="text" class="on">טקסט</button><button type="button" data-bodymode="html">HTML</button></div></div>
+              <input type="checkbox" id="mdHtml" class="hidden">
+              <textarea id="mBody" maxlength="20000" required placeholder="מה רוצים לומר?"></textarea>
+              <div class="hint" id="mHtmlHint" style="display:none">מדביקים HTML (למשל ממה שה-AI יצר). סקריפטים וקוד מסוכן מסוננים אוטומטית</div>
+            </div>
+            <div class="grid">
+              <div><label class="f" for="mLink">קישור לכפתור</label><input id="mLink" class="ltr" placeholder="https://... (לא חובה)" maxlength="500"></div>
+              <div><label class="f" for="mLinkText">טקסט הכפתור</label><input id="mLinkText" maxlength="40" placeholder="לפרטים"></div>
+            </div>
+            <label class="check mf-imp"><input type="checkbox" id="mImportant"> <span><b>הודעה חשובה</b> – קופצת על המסך עד שלוחצים "קראתי"</span></label>
+
+            <details class="mf-sec" id="mfDesign">
+              <summary><i class="fa fa-paint-brush"></i> עיצוב <span class="mf-sum" id="mfDesignSum"></span></summary>
+              <div class="mf-body">
+                <div><div class="hint" style="margin:0 0 6px">צבע</div><div class="md-sw" id="mdColors"></div></div>
+                <div><div class="hint" style="margin:0 0 6px">אייקון</div><div class="md-ic" id="mdIcons"></div></div>
+                <div class="grid">
+                  <div><label class="f" for="mdBadge">תגית קטנה למעלה</label><input id="mdBadge" maxlength="30" placeholder="למשל: חדש במערכת"></div>
+                  <div><label class="f" for="mdSub">שורת משנה</label><input id="mdSub" maxlength="140"></div>
+                </div>
+                <div>
+                  <label class="f">כרטיסיות</label>
+                  <div id="mdFeats"></div>
+                  <button type="button" class="secondary small" id="mdAddFeat"><i class="fa fa-plus"></i> הוספת כרטיסייה</button>
+                </div>
+                <div><label class="f" for="mdNote">הערה מודגשת</label><input id="mdNote" maxlength="240"></div>
+              </div>
+            </details>
+
+            <details class="mf-sec" id="mfSend">
+              <summary><i class="fa fa-users"></i> נמענים ותצוגה <span class="mf-sum" id="mfSendSum"></span></summary>
+              <div class="mf-body">
+                <div>
+                  <div style="display:flex; gap:20px; flex-wrap:wrap">
+                    <label class="check"><input type="radio" name="mAudience" value="all" checked> כל המשתמשים</label>
+                    <label class="check"><input type="radio" name="mAudience" value="selected"> משתמשים מסוימים</label>
+                  </div>
+                  <div id="mRecipients" class="perm-grid hidden" style="margin-top:10px"></div>
+                </div>
+                <div class="grid">
+                  <div><label class="f" for="mSite">איפה תוצג</label>
+                    <select id="mSite"><option value="new">באתר החדש</option><option value="old">באתר הישן</option><option value="both">בשני האתרים</option></select></div>
+                  <div><label class="f" for="mDelay">"קראתי" נפתח אחרי (שניות)</label><input id="mDelay" type="number" min="0" max="300" value="0" class="ltr"></div>
+                </div>
+              </div>
+            </details>
+
+            <details class="mf-sec" id="mfOpts">
+              <summary><i class="fa fa-sliders"></i> אפשרויות <span class="mf-sum" id="mfOptsSum"></span></summary>
+              <div class="mf-body">
+                <label class="check"><input type="checkbox" id="mdReplies" checked> אפשר להשיב להודעה</label>
+                <label class="check"><input type="checkbox" id="mdEmail"> כפתור "שלחו לי את ההודעה למייל"</label>
+                <label class="check md-max" id="mdMaxRow">כל משתמש יכול לשלוח <input id="mdEmailMax" type="number" min="1" max="10" value="1" class="ltr" style="width:64px; margin:0 6px"> פעמים</label>
+              </div>
+            </details>
+
+            <div id="mResetRow" class="hidden">
+              <label class="check"><input type="checkbox" id="mReset"> <b>להציג שוב לכולם כהודעה חדשה</b></label>
+              <div class="hint">בלי הסימון – רק התוכן מתעדכן אצלם</div>
+            </div>
+          </div>
+          <div class="mf-prev">
+            <div class="hint" style="margin:0 0 8px">תצוגה מקדימה</div>
+            <div class="md-prev-box" id="mdPreview"></div>
+          </div>
+        </div>
+        <div class="mf-foot">
+          <div class="msg" id="msgMsg" style="margin:0"></div>
+          <button type="button" id="mCancel" class="secondary">ביטול</button>
+          <button type="submit" id="mSend"><i class="fa fa-paper-plane"></i> שליחה</button>
+        </div>
+      </form>
   </div>
 </dialog>
 
@@ -1059,17 +1134,35 @@ const MSG_SITE = { new: ' <span class="tag ok">אתר חדש</span>', old: ' <sp
 const SITE_LABEL = { new: 'אתר חדש', old: 'אתר ישן', admin: 'דף הניהול' };
 const whenSite = (t, s) => t ? `<span class="tag ok">${esc(t)}</span>${s ? `<div class="details">${esc(SITE_LABEL[s] || s)}</div>` : ''}` : '';
 let openMsgId = null;
+let openMsgData = null;
 async function openMessage(id) {
   openMsgId = id;
   const r = await api('GET', 'admin/messages/' + id);
-  $('msgDlgTitle').textContent = r.message.title + (r.message.important ? ' (חשובה)' : '');
-  $('msgDlgBody').textContent = r.message.body;
+  const m = r.message;
+  openMsgData = r;
+  let dsg = null; try { dsg = m.design ? JSON.parse(m.design) : null; } catch (x) { dsg = null; }
+  const nd = MsDesign.normalize({ ...m, design: dsg });
+  $('msgDlgTitle').textContent = m.title;
+  $('msgDlgPreview').innerHTML = MsDesign.card({ ...m, design: dsg }, { preview: true });
+  $('msgDlgTags').innerHTML = [
+    m.important ? '<span class="tag off">חשובה – קופצת</span>' : '<span class="tag">רגילה</span>',
+    MSG_SITE[m.target_site] || '', m.read_delay ? `<span class="tag gray">קראתי אחרי ${m.read_delay} שנ׳</span>` : '',
+    nd.replies ? '<span class="tag gray">אפשר להשיב</span>' : '<span class="tag gray">בלי תשובות</span>',
+    nd.email ? `<span class="tag gray">מייל: עד ${nd.email_max} פעמים</span>` : '',
+    `<span class="tag gray">נשלחה ${esc(m.created_at)} ע"י ${esc(m.created_by_name || '')}</span>`,
+  ].join('');
+  const tot = r.recipients.length, seen = r.recipients.filter((x) => x.seen_at).length, read = r.recipients.filter((x) => x.read_at).length;
+  const reps = r.recipients.reduce((a, x) => a + x.replies.filter((y) => y.sender === 'user').length, 0);
+  const mailed = r.recipients.filter((x) => x.email_count).length;
+  const stat = (ic, k, v, of) => `<div class="mdl-stat"><div class="k"><i class="fa ${ic}"></i> ${k}</div><div class="v">${v}${of != null ? `<small style="font-size:.8rem;color:var(--muted);font-weight:400"> / ${of}</small>` : ''}</div>${of ? `<div class="bar"><i style="width:${Math.round(v / of * 100)}%"></i></div>` : ''}</div>`;
+  $('msgDlgStats').innerHTML = stat('fa-users', 'נמענים', tot) + stat('fa-check', 'נמסרה', seen, tot) + stat('fa-eye', 'נקראה', read, tot) + stat('fa-reply', 'תשובות', reps) + (nd.email ? stat('fa-envelope', 'שלחו למייל', mailed, tot) : '');
   $('msgDlgRows').innerHTML = r.recipients.map((x) => `<tr>
       <td><strong>${esc(x.name)}</strong></td>
       <td class="nowrap">${x.seen_at ? whenSite(x.seen_at, x.seen_site) : '<span class="tag off">טרם נמסרה</span>'}</td>
       <td class="nowrap">${x.read_at ? whenSite(x.read_at, x.read_site) : '<span class="tag off">טרם נקראה</span>'}</td>
+      <td class="nowrap">${x.email_count ? `<span class="tag ok">${x.email_count > 1 ? x.email_count + ' פעמים' : 'נשלח'}</span><div class="details">${esc(x.emailed_to || '')}</div>` : '<span class="details">—</span>'}</td>
     </tr>
-    <tr><td colspan="3" style="border-top:none; padding-top:0">
+    <tr><td colspan="4" style="border-top:none; padding-top:0">
       ${x.replies.map((y) => `<div style="margin:4px 0; padding:6px 10px; border-radius:8px; background:${y.sender === 'admin' ? '#eef2f8' : '#fff7e6'}; ${y.sender === 'admin' ? 'margin-right:30px' : 'margin-left:30px'}">
         <div class="details">${esc(y.sender === 'admin' ? 'מנהל: ' + (y.author_name || '') : (y.author_name || x.name))} · ${esc(y.created_at)}${y.site && y.sender === 'user' ? ' · ' + esc(SITE_LABEL[y.site] || y.site) : ''}</div>
         <div style="white-space:pre-line">${esc(y.body)}</div></div>`).join('')}
@@ -1095,33 +1188,64 @@ $('msgDlgRows').addEventListener('keydown', (e) => {
 
 async function loadMessages() {
   const r = await api('GET', 'admin/messages');
-  $('msgRows').innerHTML = r.messages.map((m) => `<tr>
-      <td class="nowrap">${esc(m.created_at)}<div class="details">${esc(m.created_by_name || '')}</div></td>
-      <td><strong>${esc(m.title)}</strong><div class="details">${esc(m.body.slice(0, 90))}${m.body.length > 90 ? '…' : ''}</div></td>
-      <td>${m.important ? '<span class="tag off">חשובה</span>' : '<span class="tag">רגילה</span>'}${MSG_SITE[m.target_site] || ''}${m.read_delay ? `<div class="details">קראתי אחרי ${m.read_delay} שנ׳</div>` : ''}</td>
-      <td class="nowrap">נמסרה: ${m.seen_count} מתוך ${m.total}<div><span class="tag ${m.read_count === m.total ? 'ok' : ''}">נקראה: ${m.read_count} מתוך ${m.total}</span></div></td>
-      <td>${m.reply_count ? `<span class="tag write">${m.reply_count}</span>` : '<span class="details">—</span>'}</td>
-      <td class="actions"><button class="secondary small" data-mview="${m.id}">פרטים ותשובות</button><button class="secondary small" data-medit="${m.id}"><i class="fa fa-pencil"></i> עריכה</button><button class="danger small" data-mdel="${m.id}">מחיקה</button></td>
-    </tr>`).join('') || '<tr><td colspan="6" class="empty">עוד לא נשלחו הודעות</td></tr>';
+  $('msgList').innerHTML = r.messages.map((m) => {
+    let dsg = null; try { dsg = m.design ? JSON.parse(m.design) : null; } catch (x) { dsg = null; }
+    const nd = MsDesign.normalize({ ...m, design: dsg });
+    const c = MsDesign.COLORS[nd.color];
+    const pct = m.total ? Math.round(m.read_count / m.total * 100) : 0;
+    return `<div class="msg-row" data-mview="${m.id}">
+      <div class="msg-ic" style="background:linear-gradient(135deg,${c[1]},${c[2]})">${MsDesign.svg(nd.icon)}</div>
+      <div style="min-width:0">
+        <div class="t">${esc(m.title)}</div>
+        <div class="d">${esc(nd.sub || String(m.body).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '))}</div>
+        <div class="m">${m.important ? '<span class="tag off">חשובה</span>' : '<span class="tag">רגילה</span>'}${MSG_SITE[m.target_site] || ''}${m.reply_count ? `<span class="tag write"><i class="fa fa-reply"></i> ${m.reply_count} תשובות</span>` : ''}<span class="details" style="margin-right:6px">${esc(m.created_at)} · ${esc(m.created_by_name || '')}</span></div>
+      </div>
+      <div class="msg-prog">נקראה ${m.read_count} מתוך ${m.total}<div class="bar"><i style="width:${pct}%"></i></div>נמסרה ${m.seen_count}</div>
+    </div>`;
+  }).join('') || '<div class="msg-empty"><i class="fa fa-envelope-o" style="font-size:2rem;display:block;margin-bottom:8px"></i>עוד לא נשלחו הודעות</div>';
 }
-$('msgRows').addEventListener('click', async (e) => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.mview) openMessage(Number(b.dataset.mview));
-  if (b.dataset.medit) editMessage(Number(b.dataset.medit));
-  if (b.dataset.mdel) {
-    if (!confirm('למחוק את ההודעה? היא תיעלם גם אצל המשתמשים')) return;
-    await api('DELETE', 'admin/messages/' + b.dataset.mdel); loadMessages();
-  }
+$('msgList').addEventListener('click', (e) => { const row = e.target.closest('[data-mview]'); if (row) openMessage(Number(row.dataset.mview)); });
+$('mNewBtn').addEventListener('click', () => { resetMsgForm(); $('msgFormDlg').showModal(); setTimeout(() => $('mTitle').focus(), 50); });
+$('mdlEdit').addEventListener('click', () => { const id = openMsgId; $('msgDlg').close(); editMessage(id); });
+$('mdlDel').addEventListener('click', async () => {
+  if (!confirm('למחוק את ההודעה? היא תיעלם גם אצל המשתמשים')) return;
+  await api('DELETE', 'admin/messages/' + openMsgId); $('msgDlg').close(); flash('msgPageMsg', 'ההודעה נמחקה'); loadMessages();
+});
+$('mdlReset').addEventListener('click', async () => {
+  if (!confirm('להציג את ההודעה שוב לכל הנמענים, כהודעה חדשה?')) return;
+  const m = openMsgData.message;
+  let dsg = null; try { dsg = m.design ? JSON.parse(m.design) : null; } catch (x) { dsg = null; }
+  await api('PUT', 'admin/messages/' + m.id, { title: m.title, body: m.body, important: !!m.important, audience: m.audience, target_site: m.target_site, read_delay: m.read_delay,
+    link_url: m.link_url || '', link_text: m.link_text || '', design: dsg, recipients: openMsgData.recipients.map((x) => x.account_id), reset: true });
+  await openMessage(m.id); loadMessages(); flash('msgPageMsg', 'ההודעה תוצג שוב לכל הנמענים');
 });
 // ===== מעצב ההודעות (msg-design.js) =====
 let md = { color: 'navy', icon: 'msg', feats: [] };
 function mdOpts(sel) { return Object.entries(MsDesign.ICONS).filter(([k]) => k !== 'copy').map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${v[0]}</option>`).join(''); }
 function mdCollect() {
   return { color: md.color, icon: md.icon, badge: $('mdBadge').value.trim(), sub: $('mdSub').value.trim(), note: $('mdNote').value.trim(), email: $('mdEmail').checked,
-    email_max: Math.min(Math.max(Number($('mdEmailMax').value) || 1, 1), 10), replies: $('mdReplies').checked,
+    email_max: Math.min(Math.max(Number($('mdEmailMax').value) || 1, 1), 10), replies: $('mdReplies').checked, html: $('mdHtml').checked,
     feats: md.feats.filter((f) => f.t || f.d) };
 }
+function mfSummaries() {
+  const d = mdCollect();
+  $('mfDesignSum').textContent = '· ' + MsDesign.COLORS[d.color][4] + (d.feats.length ? ` · ${d.feats.length} כרטיסיות` : '') + (d.badge ? ' · תגית' : '');
+  const aud = document.querySelector('input[name="mAudience"]:checked').value;
+  const n = document.querySelectorAll('#mRecipients input:checked').length;
+  $('mfSendSum').textContent = '· ' + (aud === 'all' ? 'כל המשתמשים' : `${n} משתמשים`) + ' · ' + $('mSite').selectedOptions[0].textContent;
+  $('mfOptsSum').textContent = '· ' + (d.replies ? 'אפשר להשיב' : 'בלי תשובות') + (d.email ? ` · מייל עד ${d.email_max}` : '');
+}
+function setBodyMode(mode) {
+  $('mdHtml').checked = mode === 'html';
+  document.querySelectorAll('[data-bodymode]').forEach((b) => b.classList.toggle('on', b.dataset.bodymode === mode));
+  $('mBody').classList.toggle('code', mode === 'html');
+  $('mHtmlHint').style.display = mode === 'html' ? '' : 'none';
+  mdPreview();
+}
+document.querySelectorAll('[data-bodymode]').forEach((b) => b.addEventListener('click', () => setBodyMode(b.dataset.bodymode)));
+$('msgForm').addEventListener('change', () => mfSummaries());
 function mdPreview() {
+  mfSummaries();
   $('mdMaxRow').classList.toggle('off', !$('mdEmail').checked);
   $('mdPreview').innerHTML = MsDesign.card({ title: $('mTitle').value || 'כותרת ההודעה', body: $('mBody').value, important: $('mImportant').checked,
     link_url: $('mLink').value.trim(), link_text: $('mLinkText').value.trim(), design: mdCollect() }, { preview: true });
@@ -1141,6 +1265,8 @@ function mdSet(d) {
   md = { color: d.color || 'navy', icon: d.icon || 'msg', feats: (d.feats || []).map((f) => ({ icon: f.icon || 'star', t: f.t || '', d: f.d || '' })) };
   $('mdBadge').value = d.badge || ''; $('mdSub').value = d.sub || ''; $('mdNote').value = d.note || ''; $('mdEmail').checked = !!d.email;
   $('mdEmailMax').value = String(d.email_max || 1); $('mdReplies').checked = d.replies !== false;
+  ['mfDesign', 'mfSend', 'mfOpts'].forEach((id) => { $(id).open = false; });
+  setBodyMode(d.html ? 'html' : 'text');
   mdPaint();
 }
 $('mdColors').addEventListener('click', (e) => { const b = e.target.closest('[data-mdc]'); if (b) { md.color = b.dataset.mdc; mdPaint(); } });
@@ -1167,7 +1293,7 @@ function resetMsgForm() {
   document.querySelectorAll('#mRecipients input').forEach((i) => { i.checked = false; });
   $('mHead').textContent = 'הודעה חדשה';
   $('mSend').innerHTML = '<i class="fa fa-paper-plane"></i> שליחה';
-  $('mCancel').classList.add('hidden'); $('mResetRow').classList.add('hidden');
+  $('mResetRow').classList.add('hidden');
 }
 async function editMessage(id) {
   const r = await api('GET', 'admin/messages/' + id);
@@ -1182,11 +1308,11 @@ async function editMessage(id) {
   mdSet(dsg);
   $('mHead').textContent = 'עריכת הודעה';
   $('mSend').innerHTML = '<i class="fa fa-save"></i> שמירת שינויים';
-  $('mCancel').classList.remove('hidden'); $('mResetRow').classList.remove('hidden');
-  $('msgForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $('mTitle').focus();
+  $('mResetRow').classList.remove('hidden');
+  if (!$('msgFormDlg').open) $('msgFormDlg').showModal();
+  setTimeout(() => $('mTitle').focus(), 50);
 }
-$('mCancel').addEventListener('click', resetMsgForm);
+$('mCancel').addEventListener('click', () => { resetMsgForm(); $('msgFormDlg').close(); });
 $('msgForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const audience = document.querySelector('input[name="mAudience"]:checked').value;
@@ -1201,11 +1327,12 @@ $('msgForm').addEventListener('submit', async (e) => {
   try {
     if (editMsgId) {
       await api('PUT', 'admin/messages/' + editMsgId, body);
-      flash('msgMsg', 'ההודעה עודכנה');
+      flash('msgPageMsg', 'ההודעה עודכנה');
     } else {
       const r = await api('POST', 'admin/messages', body);
-      flash('msgMsg', `ההודעה נשלחה ל-${r.recipients} משתמשים`);
+      flash('msgPageMsg', `ההודעה נשלחה ל-${r.recipients} משתמשים`);
     }
+    $('msgFormDlg').close();
     resetMsgForm();
     loadMessages();
   } catch (err) { flash('msgMsg', err.message, true); }

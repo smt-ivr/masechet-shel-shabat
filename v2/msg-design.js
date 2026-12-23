@@ -47,6 +47,29 @@
   const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${(ICONS[k] || ICONS.star)[1]}</svg>`;
   const safeUrl = (u) => (/^https?:\/\//.test(u || '') ? u : '');
 
+  // HTML שהמנהל הדביק: רק תגיות ותכונות בטוחות (בלי סקריפטים, אירועים וקישורי javascript)
+  const OK_TAGS = new Set(['P', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'SPAN', 'DIV', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'A', 'IMG', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TD', 'TH', 'HR', 'BLOCKQUOTE', 'SMALL', 'CENTER', 'SECTION', 'MARK', 'SUP', 'SUB', 'CODE', 'PRE', 'FIGURE', 'FIGCAPTION']);
+  const OK_ATTR = new Set(['style', 'href', 'src', 'alt', 'title', 'width', 'height', 'align', 'valign', 'colspan', 'rowspan', 'dir', 'target', 'bgcolor', 'color', 'border', 'cellpadding', 'cellspacing']);
+  function cleanHtml(html) {
+    const doc = new DOMParser().parseFromString(`<div>${html || ''}</div>`, 'text/html');
+    const walk = (el) => {
+      [...el.children].forEach((c) => {
+        if (!OK_TAGS.has(c.tagName)) { if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'FORM', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'LINK', 'META', 'SVG', 'MATH'].includes(c.tagName)) c.remove(); else { walk(c); c.replaceWith(...c.childNodes); } return; }
+        [...c.attributes].forEach((a) => {
+          const n = a.name.toLowerCase(), v = a.value.trim();
+          if (!OK_ATTR.has(n)) c.removeAttribute(a.name);
+          else if ((n === 'href' || n === 'src') && !/^(https?:|mailto:|tel:)/i.test(v)) c.removeAttribute(a.name);
+          else if (n === 'style' && /expression|javascript:|url\s*\(/i.test(v)) c.removeAttribute(a.name);
+        });
+        if (c.tagName === 'A') { c.setAttribute('target', '_blank'); c.setAttribute('rel', 'noopener'); }
+        walk(c);
+      });
+    };
+    const root = doc.body.firstElementChild;
+    walk(root);
+    return root.innerHTML;
+  }
+
   function normalize(m) {
     let d = m.design;
     if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { d = null; } }
@@ -55,6 +78,7 @@
       color: COLORS[d.color] ? d.color : (m.important ? 'gold' : 'navy'),
       icon: ICONS[d.icon] ? d.icon : (m.important ? 'bell' : 'msg'),
       badge: d.badge || '', sub: d.sub || '', note: d.note || '', email: !!d.email,
+      html: !!d.html,
       email_max: Math.min(Math.max(parseInt(d.email_max, 10) || 1, 1), 10), replies: d.replies !== false,
       feats: Array.isArray(d.feats) ? d.feats.filter((f) => f && (f.t || f.d)) : [],
     };
@@ -79,6 +103,10 @@
       .msd-sub { position: relative; margin: 6px 0 0; font-size: .97rem; color: rgba(255,255,255,.8); }
       .msd-body { padding: 18px 20px 6px; }
       .msd-text { white-space: pre-line; line-height: 1.75; font-size: 1rem; margin-bottom: 12px; }
+      .msd-html { line-height: 1.7; font-size: 1rem; margin-bottom: 12px; overflow-wrap: anywhere; }
+      .msd-html img { max-width: 100%; height: auto; }
+      .msd-html table { max-width: 100%; }
+      .msd-html a { color: inherit; }
       .msd-feats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
       .msd-feats.one { grid-template-columns: 1fr; }
       @media (max-width: 520px) { .msd-feats { grid-template-columns: 1fr; } }
@@ -134,7 +162,7 @@
         ${d.sub ? `<p class="msd-sub">${esc(d.sub)}</p>` : ''}
       </div>
       <div class="msd-body">
-        ${m.body ? `<div class="msd-text">${esc(m.body)}</div>` : ''}
+        ${m.body ? (d.html ? `<div class="msd-html">${cleanHtml(m.body)}</div>` : `<div class="msd-text">${esc(m.body)}</div>`) : ''}
         ${d.feats.length ? `<div class="msd-feats${d.feats.length === 1 ? ' one' : ''}">${d.feats.map((f) => `<div class="msd-feat"><div class="msd-feat-ic" style="${featBg}">${svg(f.icon)}</div><div><b style="color:${c[0]}">${esc(f.t)}</b>${f.d ? `<span>${esc(f.d)}</span>` : ''}</div></div>`).join('')}</div>` : ''}
         ${d.note ? `<div class="msd-note">${svg('spark')}<div>${esc(d.note)}</div></div>` : ''}
         ${u ? `<a class="msd-cta" href="${esc(u)}" target="_blank" rel="noopener">${esc(m.link_text || 'לפרטים')} <span aria-hidden="true">←</span></a>
@@ -154,5 +182,5 @@
     else prompt('העתיקו את הקישור:', url);
   });
 
-  window.MsDesign = { COLORS, ICONS, svg, card, css, normalize, esc };
+  window.MsDesign = { COLORS, ICONS, svg, card, css, normalize, esc, cleanHtml };
 })();

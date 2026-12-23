@@ -119,7 +119,7 @@ export function renderDesignedMail({ title, body, design = {}, url, linkText, si
       </tr></table></td>` : '<td width="50%" style="padding:5px"></td>';
   return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(title)}</title></head>
 <body style="margin:0;padding:0;background:#eef1f7;font-family:${F}" dir="rtl">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(design.sub || body || '')}</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(design.sub || String(body || '').replace(/<[^>]+>/g, ' ').slice(0, 140))}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f7"><tr><td align="center" style="padding:28px 12px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:#ffffff;border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(3,27,79,.15)">
     <tr><td align="center" bgcolor="${c[1]}" style="padding:30px 24px 26px;background:${c[1]};background-image:radial-gradient(circle at 15% 0%,${c[2]} 0%,transparent 55%),radial-gradient(circle at 100% 100%,${c[3]} 0%,transparent 50%),linear-gradient(135deg,${c[0]} 0%,${c[1]} 60%,${c[2]} 100%);text-align:center;font-family:${F}">
@@ -129,7 +129,7 @@ export function renderDesignedMail({ title, body, design = {}, url, linkText, si
       ${design.sub ? `<div style="margin-top:6px;font-size:15px;color:#e3e9f8;font-family:${F}">${esc(design.sub)}</div>` : ''}
     </td></tr>
     <tr><td style="padding:20px 20px 8px;font-family:${F}" dir="rtl">
-      ${body ? `<div style="font-size:16px;line-height:1.75;color:#1d2433;white-space:pre-line;margin:0 5px 12px">${esc(body)}</div>` : ''}
+      ${body ? (design.html ? `<div style="font-size:16px;line-height:1.75;color:#1d2433;margin:0 5px 12px">${body}</div>` : `<div style="font-size:16px;line-height:1.75;color:#1d2433;white-space:pre-line;margin:0 5px 12px">${esc(body)}</div>`) : ''}
       ${featRows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:8px">${featRows.map((r) => `<tr>${featCell(r[0])}${featCell(r[1])}</tr>`).join('')}</table>` : ''}
       ${design.note ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 14px"><tr><td style="padding:11px 14px;border-radius:12px;background:#fff8e6;border:1px solid #f3dca0;color:#6b4e00;font-size:14px;line-height:1.55;font-family:${F}">✦&nbsp; ${esc(design.note)}</td></tr></table>` : ''}
       ${url ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 8px"><tr><td align="center" bgcolor="#f2b632" style="border-radius:14px;background:#f2b632;background-image:linear-gradient(90deg,#f7cf5a,#f2a81d)">

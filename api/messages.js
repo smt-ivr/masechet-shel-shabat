@@ -25,11 +25,22 @@ function cleanDesign(d) {
     color: D_COLORS.includes(d.color) ? d.color : 'navy',
     icon: D_ICONS.includes(d.icon) ? d.icon : 'msg',
     badge: t(d.badge, 30), sub: t(d.sub, 140), note: t(d.note, 240), email: !!d.email,
-    email_max: Math.min(Math.max(parseInt(d.email_max, 10) || 1, 1), 10), replies: d.replies !== false,
+    email_max: Math.min(Math.max(parseInt(d.email_max, 10) || 1, 1), 10), replies: d.replies !== false, html: !!d.html,
     feats: (Array.isArray(d.feats) ? d.feats : []).slice(0, 8)
       .map((f) => ({ icon: D_ICONS.includes(f?.icon) ? f.icon : 'star', t: t(f?.t, 50), d: t(f?.d, 120) })).filter((f) => f.t || f.d),
   };
   return JSON.stringify(out);
+}
+
+// סינון HTML בצד השרת (גם למייל): מסיר תגיות מסוכנות, אירועי on*, וקישורי javascript
+export function cleanHtmlServer(html) {
+  return String(html || '')
+    .replace(/<\s*(script|style|iframe|object|embed|form|textarea|select|svg|math|noscript|template)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+    .replace(/<\s*\/?\s*(script|style|iframe|object|embed|form|input|button|textarea|select|link|meta|base|svg|math|noscript|template)\b[^>]*>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/\s(href|src)\s*=\s*("|')\s*(?!https?:|mailto:|tel:)[^"']*\2/gi, '')
+    .replace(/\s(href|src)\s*=\s*(?!["'])(?!https?:|mailto:|tel:)[^\s>]+/gi, '')
+    .replace(/expression\s*\(|javascript:/gi, '');
 }
 
 async function repliesFor(env, messageIds, accountId = null) {
@@ -44,7 +55,8 @@ async function repliesFor(env, messageIds, accountId = null) {
 export async function sendMessage(request, env, ctx) {
   const b = await readJson(request);
   const title = str(b.title, 120);
-  const body = String(b.body ?? '').trim().slice(0, 4000);
+  const isHtml = !!(b.design && b.design.html);
+  const body = isHtml ? cleanHtmlServer(String(b.body ?? '').trim().slice(0, 20000)) : String(b.body ?? '').trim().slice(0, 4000);
   if (!title) throw badRequest('חסרה כותרת להודעה');
   if (!body) throw badRequest('חסר תוכן להודעה');
   const important = b.important ? 1 : 0;
@@ -92,7 +104,8 @@ export async function updateMessage(request, env, ctx, id) {
   if (!old) throw notFound('ההודעה לא נמצאה');
   const b = await readJson(request);
   const title = str(b.title, 120);
-  const body = String(b.body ?? '').trim().slice(0, 4000);
+  const isHtml = !!(b.design && b.design.html);
+  const body = isHtml ? cleanHtmlServer(String(b.body ?? '').trim().slice(0, 20000)) : String(b.body ?? '').trim().slice(0, 4000);
   if (!title) throw badRequest('חסרה כותרת להודעה');
   if (!body) throw badRequest('חסר תוכן להודעה');
   const important = b.important ? 1 : 0;
@@ -322,7 +335,7 @@ export async function emailMessage(request, env, ctx, id) {
   const url = /^https?:\/\//.test(row.link_url || '') ? row.link_url : null;
   try {
     const siteBase = new URL(request.url).origin;
-    const html = renderDesignedMail({ title: row.title, body: row.body, design: d, url, linkText: row.link_text, siteBase });
+    const html = renderDesignedMail({ title: row.title, body: d.html ? cleanHtmlServer(row.body) : row.body, design: d, url, linkText: row.link_text, siteBase });
     const text = [row.title, d.sub, row.body, ...(d.feats || []).map((f) => `• ${f.t}${f.d ? ' – ' + f.d : ''}`), d.note, url ? `${row.link_text || 'לפרטים'}: ${url}` : ''].filter(Boolean).join('\n\n');
     await sendHtmlMail(cfg, { to, subject: row.title, html, text });
   } catch (e) {
