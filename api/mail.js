@@ -122,12 +122,13 @@ export function renderDesignedMail({ title, body, design = {}, url, linkText, si
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(design.sub || String(body || '').replace(/<[^>]+>/g, ' ').slice(0, 140))}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f7"><tr><td align="center" style="padding:28px 12px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:#ffffff;border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(3,27,79,.15)">
-    <tr><td align="center" bgcolor="${c[1]}" style="padding:30px 24px 26px;background:${c[1]};background-image:radial-gradient(circle at 15% 0%,${c[2]} 0%,transparent 55%),radial-gradient(circle at 100% 100%,${c[3]} 0%,transparent 50%),linear-gradient(135deg,${c[0]} 0%,${c[1]} 60%,${c[2]} 100%);text-align:center;font-family:${F}">
+    ${design.plain ? `<tr><td style="padding:22px 24px 0;font-family:${F}" dir="rtl"><div style="font-size:21px;font-weight:800;color:#17203a">${esc(title)}</div></td></tr>` : `    <tr><td align="center" bgcolor="${c[1]}" style="padding:30px 24px 26px;background:${c[1]};background-image:radial-gradient(circle at 15% 0%,${c[2]} 0%,transparent 55%),radial-gradient(circle at 100% 100%,${c[3]} 0%,transparent 50%),linear-gradient(135deg,${c[0]} 0%,${c[1]} 60%,${c[2]} 100%);text-align:center;font-family:${F}">
       ${design.badge ? `<table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td bgcolor="#f2b632" style="padding:4px 14px;border-radius:20px;background:#f2b632;background-image:linear-gradient(90deg,#f7cf5a,#f2a81d);font-size:12px;font-weight:800;color:#2b1f00;font-family:${F}">${esc(design.badge)}</td></tr></table>` : ''}
       <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:14px auto 12px"><tr><td width="68" height="68" align="center" valign="middle" style="width:68px;height:68px;border-radius:20px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28)">${icon(design.icon, 34)}</td></tr></table>
       <div style="font-size:24px;line-height:1.3;font-weight:800;color:#ffffff;font-family:${F}">${esc(title)}</div>
       ${design.sub ? `<div style="margin-top:6px;font-size:15px;color:#e3e9f8;font-family:${F}">${esc(design.sub)}</div>` : ''}
     </td></tr>
+`}
     <tr><td style="padding:20px 20px 8px;font-family:${F}" dir="rtl">
       ${body ? (design.html ? `<div style="font-size:16px;line-height:1.75;color:#1d2433;margin:0 5px 12px">${body}</div>` : `<div style="font-size:16px;line-height:1.75;color:#1d2433;white-space:pre-line;margin:0 5px 12px">${esc(body)}</div>`) : ''}
       ${featRows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:8px">${featRows.map((r) => `<tr>${featCell(r[0])}${featCell(r[1])}</tr>`).join('')}</table>` : ''}

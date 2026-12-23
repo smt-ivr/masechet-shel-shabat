@@ -25,7 +25,7 @@ function cleanDesign(d) {
     color: D_COLORS.includes(d.color) ? d.color : 'navy',
     icon: D_ICONS.includes(d.icon) ? d.icon : 'msg',
     badge: t(d.badge, 30), sub: t(d.sub, 140), note: t(d.note, 240), email: !!d.email,
-    email_max: Math.min(Math.max(parseInt(d.email_max, 10) || 1, 1), 10), replies: d.replies !== false, html: !!d.html,
+    email_max: Math.min(Math.max(parseInt(d.email_max, 10) || 1, 1), 10), replies: d.replies !== false, html: !!d.html, plain: !!d.plain,
     feats: (Array.isArray(d.feats) ? d.feats : []).slice(0, 8)
       .map((f) => ({ icon: D_ICONS.includes(f?.icon) ? f.icon : 'star', t: t(f?.t, 50), d: t(f?.d, 120) })).filter((f) => f.t || f.d),
   };
@@ -204,6 +204,21 @@ export async function adminReply(request, env, ctx, id) {
   ]);
   await logAction(env, request, ctx, { kind: 'admin', action: 'תשובה להודעה', target: r.title, details: { אל: r.display_name || '', תשובה: body } });
   return json({ replied: true });
+}
+
+// איפוס מכסת השליחה למייל – לכל הנמענים, או למשתמש אחד
+export async function resetEmailQuota(request, env, ctx, id) {
+  const b = await readJson(request).catch(() => ({}));
+  const m = await env.DB.prepare('SELECT title FROM ms_messages WHERE id = ?').bind(id).first();
+  if (!m) throw notFound('ההודעה לא נמצאה');
+  const one = Number(b.account_id) || 0;
+  const r = one
+    ? await env.DB.prepare('UPDATE ms_message_recipients SET email_count = 0 WHERE message_id = ? AND account_id = ?').bind(id, one).run()
+    : await env.DB.prepare('UPDATE ms_message_recipients SET email_count = 0 WHERE message_id = ?').bind(id).run();
+  let who = 'כל הנמענים';
+  if (one) { const a = await env.DB.prepare('SELECT display_name FROM ms_accounts WHERE id = ?').bind(one).first(); who = a?.display_name || String(one); }
+  await logAction(env, request, ctx, { kind: 'admin', action: 'איפוס מכסת מייל להודעה', target: m.title, details: { עבור: who } });
+  return json({ reset: r.meta?.changes ?? 0 });
 }
 
 export async function deleteMessage(request, env, ctx, id) {

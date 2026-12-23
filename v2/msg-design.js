@@ -73,8 +73,10 @@
   function normalize(m) {
     let d = m.design;
     if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { d = null; } }
-    d = d && typeof d === 'object' ? d : {};
+    const legacy = !(d && typeof d === 'object');
+    d = legacy ? {} : d;
     return {
+      plain: legacy || !!d.plain,
       color: COLORS[d.color] ? d.color : (m.important ? 'gold' : 'navy'),
       icon: ICONS[d.icon] ? d.icon : (m.important ? 'bell' : 'msg'),
       badge: d.badge || '', sub: d.sub || '', note: d.note || '', email: !!d.email,
@@ -92,6 +94,13 @@
       .msd, .msd * { box-sizing: border-box; }
       .msd { direction: rtl; text-align: right; font-family: 'Rubik', 'Heebo', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; color: #1d2433; background: #fff; border-radius: 20px; overflow: hidden; }
       .msd svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+      .msd.plain { box-shadow: 0 6px 20px rgba(11,34,89,.08); }
+      .msd-ph { display: flex; align-items: center; gap: 10px; padding: 16px 18px 0; }
+      .msd-ph h2 { margin: 0; font-size: 1.12rem; font-weight: 700; color: #17203a; }
+      .msd-pi { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #eef2fb; flex-shrink: 0; }
+      .msd-pi svg { width: 18px; height: 18px; }
+      .msd.plain .msd-body { padding-top: 10px; }
+      .msd-plink { display: inline-block; margin: 4px 0 10px; padding: 8px 16px; border-radius: 10px; background: #163a8f; color: #fff !important; text-decoration: none; font-weight: 600; }
       .msd-hero { position: relative; overflow: hidden; padding: 26px 24px 22px; text-align: center; color: #fff; }
       .msd-hero::before, .msd-hero::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255,255,255,.07); pointer-events: none; }
       .msd-hero::before { width: 220px; height: 220px; top: -95px; left: -60px; }
@@ -154,6 +163,17 @@
         ? `<button type="button" class="msd-mini done" disabled>${svg('check')} נשלח למייל${m.emailed_to ? ' ' + esc(m.emailed_to) : ''}</button>`
         : `<button type="button" class="msd-mini" data-msd-email="${esc(m.id || '')}">${svg('mail')} ${sent ? 'שלחו לי שוב למייל' : 'שלחו לי את ההודעה למייל'}</button><small>${d.email_max === 1 ? 'אפשר פעם אחת' : `נשארו ${left} מתוך ${d.email_max}`}</small>`)
       : '';
+    if (d.plain) {
+      return `<div class="msd plain${opts.inline ? ' inline' : ''}">
+      <div class="msd-ph"><span class="msd-pi" style="color:${c[1]}">${svg(m.important ? 'bell' : 'msg')}</span><h2>${esc(m.title || '')}</h2></div>
+      <div class="msd-body">
+        ${m.body ? (d.html ? `<div class="msd-html">${cleanHtml(m.body)}</div>` : `<div class="msd-text">${esc(m.body)}</div>`) : ''}
+        ${u ? `<a class="msd-plink" href="${esc(u)}" target="_blank" rel="noopener">${esc(m.link_text || 'לפרטים')} ←</a>
+          <div class="msd-url">${svg('link')}<code>${esc(u)}</code><button type="button" class="msd-mini" data-msd-copy="${esc(u)}">${svg('copy')} העתקה</button></div>` : ''}
+        ${emailBtn ? `<div class="msd-actions">${emailBtn}</div>` : ''}
+      </div>
+    </div>`;
+    }
     return `<div class="msd${opts.inline ? ' inline' : ''}">
       <div class="msd-hero" style="${heroBg}">
         ${d.badge ? `<span class="msd-badge">${esc(d.badge)}</span>` : ''}

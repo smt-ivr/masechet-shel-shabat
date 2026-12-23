@@ -720,6 +720,7 @@
     <div class="mdl-actions">
       <button type="button" class="secondary small" id="mdlEdit"><i class="fa fa-pencil"></i> עריכה</button>
       <button type="button" class="secondary small" id="mdlReset" title="ההודעה תקפוץ / תופיע שוב אצל כל הנמענים"><i class="fa fa-repeat"></i> הצגה מחדש לכולם</button>
+      <button type="button" class="secondary small hidden" id="mdlQuota" title="כל הנמענים יוכלו לשלוח שוב למייל"><i class="fa fa-undo"></i> איפוס מכסת מייל</button>
       <button type="button" class="danger small" id="mdlDel"><i class="fa fa-trash"></i> מחיקה</button>
       <button type="button" data-close aria-label="סגירה">×</button>
     </div></div>
@@ -744,6 +745,9 @@
       <form id="msgForm" class="mf">
         <div class="mf-main">
           <div class="mf-fields">
+            <div class="mf-label-row"><span class="f" style="margin:0">סגנון ההודעה</span>
+              <div class="seg" role="group"><button type="button" data-mstyle="plain">רגילה</button><button type="button" data-mstyle="designed" class="on">מעוצבת</button></div></div>
+            <input type="checkbox" id="mdPlain" class="hidden">
             <div><label class="f" for="mTitle">כותרת</label><input id="mTitle" maxlength="120" required placeholder="על מה ההודעה?"></div>
             <div>
               <div class="mf-label-row"><label class="f" for="mBody" style="margin:0">תוכן</label>
@@ -1156,11 +1160,12 @@ async function openMessage(id) {
   const mailed = r.recipients.filter((x) => x.email_count).length;
   const stat = (ic, k, v, of) => `<div class="mdl-stat"><div class="k"><i class="fa ${ic}"></i> ${k}</div><div class="v">${v}${of != null ? `<small style="font-size:.8rem;color:var(--muted);font-weight:400"> / ${of}</small>` : ''}</div>${of ? `<div class="bar"><i style="width:${Math.round(v / of * 100)}%"></i></div>` : ''}</div>`;
   $('msgDlgStats').innerHTML = stat('fa-users', 'נמענים', tot) + stat('fa-check', 'נמסרה', seen, tot) + stat('fa-eye', 'נקראה', read, tot) + stat('fa-reply', 'תשובות', reps) + (nd.email ? stat('fa-envelope', 'שלחו למייל', mailed, tot) : '');
+  $('mdlQuota').classList.toggle('hidden', !mailed);
   $('msgDlgRows').innerHTML = r.recipients.map((x) => `<tr>
       <td><strong>${esc(x.name)}</strong></td>
       <td class="nowrap">${x.seen_at ? whenSite(x.seen_at, x.seen_site) : '<span class="tag off">טרם נמסרה</span>'}</td>
       <td class="nowrap">${x.read_at ? whenSite(x.read_at, x.read_site) : '<span class="tag off">טרם נקראה</span>'}</td>
-      <td class="nowrap">${x.email_count ? `<span class="tag ok">${x.email_count > 1 ? x.email_count + ' פעמים' : 'נשלח'}</span><div class="details">${esc(x.emailed_to || '')}</div>` : '<span class="details">—</span>'}</td>
+      <td class="nowrap">${x.email_count ? `<span class="tag ok">${x.email_count > 1 ? x.email_count + ' פעמים' : 'נשלח'}</span> <button type="button" class="secondary small" data-qreset="${x.account_id}" title="המשתמש יוכל לשלוח שוב למייל"><i class="fa fa-undo"></i> איפוס</button><div class="details">${esc(x.emailed_to || '')}</div>` : '<span class="details">—</span>'}</td>
     </tr>
     <tr><td colspan="4" style="border-top:none; padding-top:0">
       ${x.replies.map((y) => `<div style="margin:4px 0; padding:6px 10px; border-radius:8px; background:${y.sender === 'admin' ? '#eef2f8' : '#fff7e6'}; ${y.sender === 'admin' ? 'margin-right:30px' : 'margin-left:30px'}">
@@ -1207,6 +1212,14 @@ async function loadMessages() {
 $('msgList').addEventListener('click', (e) => { const row = e.target.closest('[data-mview]'); if (row) openMessage(Number(row.dataset.mview)); });
 $('mNewBtn').addEventListener('click', () => { resetMsgForm(); $('msgFormDlg').showModal(); setTimeout(() => $('mTitle').focus(), 50); });
 $('mdlEdit').addEventListener('click', () => { const id = openMsgId; $('msgDlg').close(); editMessage(id); });
+async function quotaReset(accountId) {
+  try {
+    await api('POST', `admin/messages/${openMsgId}/email-reset`, accountId ? { account_id: accountId } : {});
+    await openMessage(openMsgId); flash('msgPageMsg', 'מכסת המייל אופסה');
+  } catch (err) { alert(err.message); }
+}
+$('mdlQuota').addEventListener('click', () => { if (confirm('לאפס את מכסת השליחה למייל לכל הנמענים?')) quotaReset(0); });
+$('msgDlgRows').addEventListener('click', (e) => { const b = e.target.closest('[data-qreset]'); if (b) quotaReset(Number(b.dataset.qreset)); });
 $('mdlDel').addEventListener('click', async () => {
   if (!confirm('למחוק את ההודעה? היא תיעלם גם אצל המשתמשים')) return;
   await api('DELETE', 'admin/messages/' + openMsgId); $('msgDlg').close(); flash('msgPageMsg', 'ההודעה נמחקה'); loadMessages();
@@ -1224,7 +1237,7 @@ let md = { color: 'navy', icon: 'msg', feats: [] };
 function mdOpts(sel) { return Object.entries(MsDesign.ICONS).filter(([k]) => k !== 'copy').map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${v[0]}</option>`).join(''); }
 function mdCollect() {
   return { color: md.color, icon: md.icon, badge: $('mdBadge').value.trim(), sub: $('mdSub').value.trim(), note: $('mdNote').value.trim(), email: $('mdEmail').checked,
-    email_max: Math.min(Math.max(Number($('mdEmailMax').value) || 1, 1), 10), replies: $('mdReplies').checked, html: $('mdHtml').checked,
+    email_max: Math.min(Math.max(Number($('mdEmailMax').value) || 1, 1), 10), replies: $('mdReplies').checked, html: $('mdHtml').checked, plain: $('mdPlain').checked,
     feats: md.feats.filter((f) => f.t || f.d) };
 }
 function mfSummaries() {
@@ -1235,6 +1248,13 @@ function mfSummaries() {
   $('mfSendSum').textContent = '· ' + (aud === 'all' ? 'כל המשתמשים' : `${n} משתמשים`) + ' · ' + $('mSite').selectedOptions[0].textContent;
   $('mfOptsSum').textContent = '· ' + (d.replies ? 'אפשר להשיב' : 'בלי תשובות') + (d.email ? ` · מייל עד ${d.email_max}` : '');
 }
+function setStyle(st) {
+  $('mdPlain').checked = st === 'plain';
+  document.querySelectorAll('[data-mstyle]').forEach((b) => b.classList.toggle('on', b.dataset.mstyle === st));
+  $('mfDesign').classList.toggle('hidden', st === 'plain');
+  mdPreview();
+}
+document.querySelectorAll('[data-mstyle]').forEach((b) => b.addEventListener('click', () => setStyle(b.dataset.mstyle)));
 function setBodyMode(mode) {
   $('mdHtml').checked = mode === 'html';
   document.querySelectorAll('[data-bodymode]').forEach((b) => b.classList.toggle('on', b.dataset.bodymode === mode));
@@ -1267,6 +1287,7 @@ function mdSet(d) {
   $('mdEmailMax').value = String(d.email_max || 1); $('mdReplies').checked = d.replies !== false;
   ['mfDesign', 'mfSend', 'mfOpts'].forEach((id) => { $(id).open = false; });
   setBodyMode(d.html ? 'html' : 'text');
+  setStyle(d.plain ? 'plain' : 'designed');
   mdPaint();
 }
 $('mdColors').addEventListener('click', (e) => { const b = e.target.closest('[data-mdc]'); if (b) { md.color = b.dataset.mdc; mdPaint(); } });
@@ -1305,7 +1326,7 @@ async function editMessage(id) {
   const ids = new Set(r.recipients.map((x) => String(x.account_id)));
   document.querySelectorAll('#mRecipients input').forEach((i) => { i.checked = ids.has(i.value); });
   setAudience(m.audience === 'selected' ? 'selected' : 'all');
-  mdSet(dsg);
+  mdSet(dsg || { plain: true });
   $('mHead').textContent = 'עריכת הודעה';
   $('mSend').innerHTML = '<i class="fa fa-save"></i> שמירת שינויים';
   $('mResetRow').classList.remove('hidden');

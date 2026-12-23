@@ -11,7 +11,7 @@ import { welcomeMail, sendMail, validEmail, mailReady, renderMail } from './mail
 import { PERMISSIONS, PERMISSION_GROUPS, METHODS, cleanPermissions, storedPermissions, methodPermissions, cleanMethodPermissions, permissionsOf } from './permissions.js';
 import { netfreeLog, netfreeCount } from './netfree.js';
 import { handleWebhookAdmin } from './webhook-admin.js';
-import { sendMessage, listMessages, messageDetails, deleteMessage, adminReply, updateMessage } from './messages.js';
+import { sendMessage, listMessages, messageDetails, deleteMessage, adminReply, updateMessage, resetEmailQuota } from './messages.js';
 
 const isIp = (v) =>
   /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/.test(v) || // IPv4
@@ -401,6 +401,8 @@ export async function handleAdmin(request, env, ctx, sub, url) {
   if (msgMatch && m === 'GET') return messageDetails(env, Number(msgMatch[1]));
   if (msgMatch && m === 'PUT') return updateMessage(request, env, ctx, Number(msgMatch[1]));
   if (msgMatch && m === 'DELETE') return deleteMessage(request, env, ctx, Number(msgMatch[1]));
+  const quotaMatch = sub.match(/^messages\/(\d+)\/email-reset$/);
+  if (quotaMatch && m === 'POST') return resetEmailQuota(request, env, ctx, Number(quotaMatch[1]));
   const replyMatch = sub.match(/^messages\/(\d+)\/reply$/);
   if (replyMatch && m === 'POST') return adminReply(request, env, ctx, Number(replyMatch[1]));
   if (sub === 'action-log' && m === 'GET') return actionLog(env, url);
