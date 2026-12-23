@@ -239,6 +239,17 @@
             <label class="check"><input type="checkbox" id="mImportant"> <b>הודעה חשובה</b> – קופצת על המסך, והמשתמש חייב ללחוץ "קראתי"</label>
             <div class="hint">הודעה רגילה מופיעה כהודעה קטנה בפינת המסך וברשימת ההודעות</div>
           </div>
+          <div class="full">
+            <label class="check"><input type="checkbox" id="mPromo"> <b>עיצוב חגיגי</b> – כרטיס מעוצב ובולט, מתאים להודעה על חידוש (קופץ כמו הודעה חשובה)</label>
+          </div>
+          <div>
+            <label class="f" for="mLink">קישור לכפתור (לא חובה)</label>
+            <input id="mLink" class="ltr" placeholder="https://..." maxlength="500">
+          </div>
+          <div>
+            <label class="f" for="mLinkText">טקסט הכפתור</label>
+            <input id="mLinkText" maxlength="40" placeholder="לפרטים">
+          </div>
           <div>
             <label class="f" for="mSite">איפה תוצג ההודעה</label>
             <select id="mSite">
@@ -1069,6 +1080,7 @@ function setAudience(v) {
 }
 function resetMsgForm() {
   editMsgId = null;
+  $('mPromo').checked = false; $('mLink').value = ''; $('mLinkText').value = '';
   $('mTitle').value = ''; $('mBody').value = ''; $('mImportant').checked = false; $('mDelay').value = '0'; $('mSite').value = 'new';
   $('mReset').checked = false; setAudience('all');
   document.querySelectorAll('#mRecipients input').forEach((i) => { i.checked = false; });
@@ -1080,7 +1092,7 @@ async function editMessage(id) {
   const r = await api('GET', 'admin/messages/' + id);
   const m = r.message;
   editMsgId = id;
-  $('mTitle').value = m.title; $('mBody').value = m.body; $('mImportant').checked = !!m.important;
+  $('mTitle').value = m.title; $('mBody').value = m.body; $('mImportant').checked = !!m.important; $('mPromo').checked = m.theme === 'promo'; $('mLink').value = m.link_url || ''; $('mLinkText').value = m.link_text || '';
   $('mSite').value = m.target_site || 'new'; $('mDelay').value = String(m.read_delay || 0); $('mReset').checked = false;
   const ids = new Set(r.recipients.map((x) => String(x.account_id)));
   document.querySelectorAll('#mRecipients input').forEach((i) => { i.checked = ids.has(i.value); });
@@ -1096,7 +1108,8 @@ $('msgForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const audience = document.querySelector('input[name="mAudience"]:checked').value;
   const body = {
-    title: $('mTitle').value, body: $('mBody').value, important: $('mImportant').checked, audience,
+    title: $('mTitle').value, body: $('mBody').value, important: $('mImportant').checked || $('mPromo').checked, audience,
+    theme: $('mPromo').checked ? 'promo' : '', link_url: $('mLink').value.trim(), link_text: $('mLinkText').value.trim(),
     target_site: $('mSite').value, read_delay: Number($('mDelay').value) || 0,
     recipients: [...document.querySelectorAll('#mRecipients input:checked')].map((i) => Number(i.value)),
     reset: $('mReset').checked,

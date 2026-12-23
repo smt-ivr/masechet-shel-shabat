@@ -64,7 +64,24 @@
       .msm-toast { position: fixed; top: 84px; left: 16px; z-index: 9550; width: min(360px, calc(100% - 32px)); background: #fff; border: 1px solid #e0e2e8; border-right: 4px solid #031b4f; border-radius: 8px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.14); display: flex; gap: 10px; align-items: flex-start; }
       .msm-float { position: fixed; bottom: 18px; left: 18px; z-index: 9500; width: 52px; height: 52px; border-radius: 50%; border: none; background: #031b4f; color: #fff; font-size: 1.3rem; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
       .msm-badge { position: absolute; top: -6px; left: -6px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: #dc3545; color: #fff; font-size: 11px; font-weight: 700; line-height: 19px; text-align: center; }
-      .msm-empty { color: #6c757d; text-align: center; padding: 20px; }`;
+      .msm-empty { color: #6c757d; text-align: center; padding: 20px; }
+      .msm-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 7px 16px; border-radius: 8px; background: #f2b632; color: #1d2433; font-weight: 700; text-decoration: none; font-size: .92rem; }
+      /* הודעה חגיגית (פרסומת) */
+      .msm-promo .msm-card { width: min(560px, 100%); border-radius: 22px; animation: msmPop .45s cubic-bezier(.2,.9,.3,1.25); }
+      .msm-promo-hero { position: relative; overflow: hidden; padding: 30px 26px 26px; text-align: center; color: #fff; background: radial-gradient(circle at 15% 0%, #2f5fd0 0%, transparent 55%), radial-gradient(circle at 100% 100%, #c98a12 0%, transparent 50%), linear-gradient(135deg, #0b2259 0%, #163a8f 60%, #1d47a8 100%); }
+      .msm-promo-hero::before, .msm-promo-hero::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255,255,255,.07); }
+      .msm-promo-hero::before { width: 220px; height: 220px; top: -90px; left: -60px; }
+      .msm-promo-hero::after { width: 140px; height: 140px; bottom: -60px; right: -30px; }
+      .msm-promo-badge { display: inline-block; position: relative; padding: 4px 14px; border-radius: 20px; background: linear-gradient(90deg, #f7cf5a, #f2a81d); color: #3b2a00; font-size: .78rem; font-weight: 800; letter-spacing: .04em; box-shadow: 0 4px 14px rgba(242,168,29,.45); }
+      .msm-promo-icon { position: relative; width: 74px; height: 74px; margin: 16px auto 12px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); box-shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.2); animation: msmFloat 3s ease-in-out infinite; }
+      .msm-promo-title { position: relative; font-size: 1.55rem; font-weight: 800; line-height: 1.3; margin: 0; }
+      .msm-promo-body { padding: 20px 24px 6px; }
+      .msm-promo-body .msm-text { font-size: 1rem; line-height: 1.85; }
+      .msm-promo-cta { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px 0 6px; padding: 13px 20px; border-radius: 14px; background: linear-gradient(90deg, #f7cf5a, #f2a81d); color: #2b1f00; font-weight: 800; font-size: 1.05rem; text-decoration: none; box-shadow: 0 10px 24px rgba(242,168,29,.4); transition: transform .15s, box-shadow .15s; }
+      .msm-promo-cta:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(242,168,29,.5); }
+      .msm-promo .msm-foot { border-top: none; background: #fff; padding: 6px 24px 20px; }
+      @keyframes msmPop { from { opacity: 0; transform: scale(.85) translateY(20px); } to { opacity: 1; transform: none; } }
+      @keyframes msmFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }`;
     const st = document.createElement('style');
     st.id = 'msm-style';
     st.textContent = css;
@@ -130,7 +147,39 @@
   }
 
   // ===== הודעה חשובה – קופצת =====
+  function safeUrl(u) { return /^https?:\/\//.test(u || '') ? u : ''; }
+  function linkHtml(m) {
+    const u = safeUrl(m.link_url);
+    return u ? `<a class="msm-link" href="${esc(u)}" target="_blank" rel="noopener">${esc(m.link_text || 'לפרטים')} ←</a>` : '';
+  }
+
+  // הודעה חגיגית – כרטיס מעוצב עם כפתור
+  function showPromo(m) {
+    popupShown.add(m.id);
+    const ov = document.createElement('div');
+    ov.className = 'msm msm-overlay msm-promo';
+    ov.dataset.msgId = String(m.id);
+    ov.setAttribute('role', 'dialog');
+    const u = safeUrl(m.link_url);
+    ov.innerHTML = `
+      <div class="msm-card">
+        <div class="msm-promo-hero">
+          <span class="msm-promo-badge">✨ חדש במערכת</span>
+          <div class="msm-promo-icon">🎓</div>
+          <h2 class="msm-promo-title">${esc(m.title)}</h2>
+        </div>
+        <div class="msm-promo-body">
+          <div class="msm-text">${esc(m.body)}</div>
+          ${u ? `<a class="msm-promo-cta" href="${esc(u)}" target="_blank" rel="noopener">${esc(m.link_text || 'לפרטים')} <span aria-hidden="true">←</span></a>` : ''}
+        </div>
+        <div class="msm-foot"><span class="msm-meta" style="margin:0">${esc(m.created_by_name || '')}</span><span class="msm-read"></span></div>
+      </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('.msm-read').appendChild(readButton(m, () => ov.remove()));
+  }
+
   function showImportant(m) {
+    if (m.theme === 'promo') return showPromo(m);
     popupShown.add(m.id);
     const ov = document.createElement('div');
     ov.className = 'msm msm-overlay';
@@ -140,7 +189,7 @@
       <div class="msm-card">
         <div class="msm-head imp"><span>⚠ ${esc(m.title)}</span></div>
         <div class="msm-body">
-          <div class="msm-text">${esc(m.body)}</div>
+          <div class="msm-text">${esc(m.body)}</div>${linkHtml(m)}
           <div class="msm-meta">${esc(m.created_by_name || '')} · ${esc(m.created_at)}</div>
           <div class="msm-thread-wrap">${threadHtml(m)}</div>
           ${replyBox(m)}
@@ -197,10 +246,10 @@
     if (!messages.length) { body.innerHTML = '<div class="msm-empty">אין הודעות</div>'; return; }
     body.innerHTML = messages.map((m) => `
       <details class="msm-item ${m.read_at ? '' : 'unread'}" data-id="${m.id}" ${openIds.has(String(m.id)) ? 'open' : ''}>
-        <summary><b>${m.important ? '<span style="color:#dc3545">⚠</span> ' : ''}${esc(m.title)}</b>
+        <summary><b>${m.theme === 'promo' ? '✨ ' : m.important ? '<span style="color:#dc3545">⚠</span> ' : ''}${esc(m.title)}</b>
           <span class="msm-meta" style="margin:0; white-space:nowrap">${esc(m.created_at)}</span></summary>
         <div class="msm-inner">
-          <div class="msm-text">${esc(m.body)}</div>
+          <div class="msm-text">${esc(m.body)}</div>${linkHtml(m)}
           <div class="msm-meta">${esc(m.created_by_name || '')}${m.read_at ? ' · נקראה ' + esc(m.read_at) : ''}</div>
           ${threadHtml(m)}
           ${replyBox(m)}

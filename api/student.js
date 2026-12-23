@@ -322,7 +322,10 @@ async function logout(request, env) {
 const STAFF_HOURS = 2;
 export async function staffOpenStudent(request, env, ctx) {
   requirePermission(ctx, 'clients_view');
-  const b = await readJson(request).catch(() => ({}));
+  const isGet = request.method === 'GET';
+  // קישור ישיר (נפתח בלשונית חדשה בלי מסך ביניים) – רק מתוך האתר עצמו
+  if (isGet && !['same-origin', 'none', null].includes(request.headers.get('sec-fetch-site'))) throw badRequest('קישור לא תקין');
+  const b = isGet ? { zeout: new URL(request.url).searchParams.get('zeout') } : await readJson(request).catch(() => ({}));
   const id = normId(b.zeout);
   if (id.length !== 9) throw badRequest('מספר זהות לא תקין');
   const cfg = await getConfig(env);
@@ -341,6 +344,7 @@ export async function staffOpenStudent(request, env, ctx) {
     kind: 'admin', action: 'כניסה לאזור האישי של נבחן', target: `${name} (${c.zeout})`,
     summary: `כניסה לאזור האישי של ${name} (${c.zeout})`, area: 'clients', category: 'activity',
   });
+  if (isGet) return new Response(null, { status: 302, headers: { Location: '/masechet/personal', 'Set-Cookie': cookieHeader(token, STAFF_HOURS * 3600), 'Cache-Control': 'no-store' } });
   return json({ url: '/masechet/personal' }, 200, { 'Set-Cookie': cookieHeader(token, STAFF_HOURS * 3600) });
 }
 

@@ -395,6 +395,21 @@ const MIGRATIONS = [
       `ALTER TABLE ms_student_sessions ADD COLUMN staff_name TEXT`,
     ],
   },
+  {
+    // הודעה בעיצוב חגיגי (פרסומת) עם כפתור קישור + הודעת ההשקה של האזור האישי (בינתיים רק למנהל הראשי)
+    version: 16,
+    name: 'message_promo',
+    sql: [
+      `ALTER TABLE ms_messages ADD COLUMN theme TEXT NOT NULL DEFAULT ''`,
+      `ALTER TABLE ms_messages ADD COLUMN link_url TEXT`,
+      `ALTER TABLE ms_messages ADD COLUMN link_text TEXT`,
+      `INSERT INTO ms_messages (title, body, important, audience, target_site, read_delay, created_by, created_by_name, created_at, theme, link_url, link_text)
+       SELECT 'חדש: האזור האישי לנבחנים', 'האזור האישי החדש עלה לאוויר! כל נבחן רואה עכשיו הכול במקום אחד:\n• כל המבחנים שלו – הנוכחי וכל הקודמים, עם פירוט מלא לכל שאלה\n• מגמת ציונים, ממוצע, ציון שיא והשוואה לממוצע הנבחנים\n• זכיות בהגרלות, יתרת כרטיס נדרים והיסטוריית טעינות\n• כניסה מאובטחת עם מספר זהות ו-4 הספרות האחרונות של הטלפון\n\nלצוות: בכל כרטיס לקוח יש כפתור "לאזור האישי" – רואים בדיוק מה שהנבחן רואה.\nהכתובת הישנה בנטליפיי מעבירה לכאן אוטומטית.', 1, 'selected', 'both', 0, 1, 'שימי טרייטל', datetime('now', '+2 hours'), 'promo', 'https://smti.uk/masechet/personal', 'לאזור האישי'
+       WHERE EXISTS (SELECT 1 FROM ms_accounts WHERE id = 1)`,
+      `INSERT INTO ms_message_recipients (message_id, account_id)
+       SELECT id, 1 FROM ms_messages WHERE theme = 'promo' AND title = 'חדש: האזור האישי לנבחנים'`,
+    ],
+  },
 ];
 
 let ready = null;

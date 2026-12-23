@@ -34,6 +34,9 @@ export async function sendMessage(request, env, ctx) {
   const audience = b.audience === 'selected' ? 'selected' : 'all';
   const targetSite = SITES.includes(b.target_site) ? b.target_site : 'new';
   const readDelay = Math.min(Math.max(parseInt(b.read_delay, 10) || 0, 0), 300);
+  const theme = b.theme === 'promo' ? 'promo' : '';
+  const linkUrl = /^https?:\/\//.test(String(b.link_url || '').trim()) ? String(b.link_url).trim().slice(0, 500) : null;
+  const linkText = linkUrl ? (str(b.link_text, 40) || 'לפרטים') : null;
 
   let recipients;
   if (audience === 'all') {
@@ -48,8 +51,8 @@ export async function sendMessage(request, env, ctx) {
   }
 
   const r = await env.DB.prepare(
-    'INSERT INTO ms_messages (title, body, important, audience, target_site, read_delay, created_by, created_by_name, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-  ).bind(title, body, important, audience, targetSite, readDelay, ctx.account.id, ctx.account.display_name, israelNow()).run();
+    'INSERT INTO ms_messages (title, body, important, audience, target_site, read_delay, created_by, created_by_name, created_at, theme, link_url, link_text) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+  ).bind(title, body, important, audience, targetSite, readDelay, ctx.account.id, ctx.account.display_name, israelNow(), theme, linkUrl, linkText).run();
   const id = r.meta.last_row_id;
   await env.DB.batch(recipients.map((a) => env.DB.prepare('INSERT INTO ms_message_recipients (message_id, account_id) VALUES (?, ?)').bind(id, a)));
 
@@ -78,6 +81,9 @@ export async function updateMessage(request, env, ctx, id) {
   const audience = b.audience === 'selected' ? 'selected' : 'all';
   const targetSite = SITES.includes(b.target_site) ? b.target_site : 'new';
   const readDelay = Math.min(Math.max(parseInt(b.read_delay, 10) || 0, 0), 300);
+  const theme = b.theme === 'promo' ? 'promo' : '';
+  const linkUrl = /^https?:\/\//.test(String(b.link_url || '').trim()) ? String(b.link_url).trim().slice(0, 500) : null;
+  const linkText = linkUrl ? (str(b.link_text, 40) || 'לפרטים') : null;
 
   let wanted;
   if (audience === 'all') {
@@ -97,8 +103,8 @@ export async function updateMessage(request, env, ctx, id) {
   const remove = audience === 'selected' ? [...have].filter((a) => !wanted.includes(a)) : [];
 
   const stmts = [
-    env.DB.prepare('UPDATE ms_messages SET title = ?, body = ?, important = ?, audience = ?, target_site = ?, read_delay = ? WHERE id = ?')
-      .bind(title, body, important, audience, targetSite, readDelay, id),
+    env.DB.prepare('UPDATE ms_messages SET title = ?, body = ?, important = ?, audience = ?, target_site = ?, read_delay = ?, theme = ?, link_url = ?, link_text = ? WHERE id = ?')
+      .bind(title, body, important, audience, targetSite, readDelay, theme, linkUrl, linkText, id),
     ...add.map((a) => env.DB.prepare('INSERT INTO ms_message_recipients (message_id, account_id) VALUES (?, ?)').bind(id, a)),
     ...remove.map((a) => env.DB.prepare('DELETE FROM ms_message_recipients WHERE message_id = ? AND account_id = ?').bind(id, a)),
   ];
@@ -113,6 +119,8 @@ export async function updateMessage(request, env, ctx, id) {
   if (old.read_delay !== readDelay) changes['השהיה לפני קראתי'] = readDelay ? `${readDelay} שניות` : 'אין';
   if (add.length) changes['נמענים שנוספו'] = String(add.length);
   if (remove.length) changes['נמענים שהוסרו'] = String(remove.length);
+  if ((old.theme || '') !== theme) changes['עיצוב'] = theme ? 'חגיגי' : 'רגיל';
+  if ((old.link_url || null) !== linkUrl) changes['קישור'] = linkUrl || 'הוסר';
   if (b.reset) changes['הוצגה שוב לכולם'] = 'כן';
   await logAction(env, request, ctx, { kind: 'admin', action: 'עריכת הודעה', target: title, details: Object.keys(changes).length ? changes : { שינויים: 'אין' } });
   return json({ updated: true, recipients: audience === "all" ? have.size + add.length : wanted.length });
@@ -185,7 +193,7 @@ export async function myMessages(request, env, ctx) {
   const url = new URL(request.url);
   const site = url.searchParams.get('site') === 'old' ? 'old' : 'new';
   const { results } = await env.DB.prepare(
-    `SELECT m.id, m.title, m.body, m.important, m.read_delay, m.created_at, m.created_by_name, r.seen_at, r.read_at
+    `SELECT m.id, m.title, m.body, m.important, m.read_delay, m.created_at, m.created_by_name, m.theme, m.link_url, m.link_text, r.seen_at, r.read_at
      FROM ms_message_recipients r JOIN ms_messages m ON m.id = r.message_id
      WHERE r.account_id = ? AND m.target_site IN (?, 'both')
      ORDER BY (r.read_at IS NULL) DESC, m.id DESC LIMIT 50`,

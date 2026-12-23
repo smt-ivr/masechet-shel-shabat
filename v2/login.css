@@ -190,3 +190,10 @@ html.ms-no-clients_view #view-clients { display: none !important; }
     background: #dc3545; color: #fff; font-size: 11px; font-weight: 700; line-height: 19px; text-align: center;
     box-shadow: 0 0 0 2px #031b4f;
 }
+
+/* הפניה לנבחנים שהגיעו בטעות לכניסת הצוות */
+.lg-student { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: #fff8e6; border: 1px solid #f3dca0; color: #7a5a00; font-size: .9rem; text-decoration: none; line-height: 1.45; transition: background .15s, transform .15s; }
+.lg-student:hover { background: #fff1cc; transform: translateY(-1px); }
+.lg-student > i:first-child { font-size: 1.25rem; color: #c48a00; }
+.lg-student span { flex: 1; }
+.lg-student > i:last-child { color: #c48a00; }

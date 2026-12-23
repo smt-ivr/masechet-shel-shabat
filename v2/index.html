@@ -64,6 +64,11 @@
                 <div id="loginError" class="lg-error hidden" role="alert"><i class="fa fa-exclamation-circle"></i> <span id="loginErrorText"></span></div>
                 <button type="button" id="lgCancel" class="lg-cancel hidden"><i class="fa fa-arrow-right"></i> ביטול — חזרה לאתר</button>
                 <div class="lg-secure"><i class="fa fa-shield"></i> החיבור מאובטח · כל ניסיון כניסה נרשם במערכת</div>
+                <a class="lg-student" href="/masechet/personal">
+                    <i class="fa fa-graduation-cap"></i>
+                    <span><b>אתר זה מיועד למנהלים בלבד.</b> נבחנים? לחצו כאן לכניסה לאזור האישי</span>
+                    <i class="fa fa-arrow-left"></i>
+                </a>
             </section>
         </div>
     </div>
@@ -341,7 +346,7 @@
             <div class="modal-header">
                 <h2 id="crmModalTitle"></h2>
                 <div style="display:flex; align-items:center; gap:10px;">
-                    <button id="openPersonalAreaBtn" type="button" class="btn btn-sm btn-secondary" title="פתיחת האזור האישי של הנבחן בלשונית חדשה – כפי שהנבחן רואה אותו"><i class="fa fa-external-link"></i> לאזור האישי</button>
+                    <a id="openPersonalAreaBtn" href="/masechet/personal" target="_blank" rel="noopener" class="btn btn-sm btn-secondary" style="text-decoration:none" title="פתיחת האזור האישי של הנבחן בלשונית חדשה – כפי שהנבחן רואה אותו"><i class="fa fa-external-link"></i> לאזור האישי</a>
                     <button id="closeClientCardBtn" class="close-btn"><i class="fa fa-times"></i></button>
                 </div>
             </div>
@@ -541,22 +546,10 @@
     <script src="client-card.js"></script>
     <script src="settings-manager.js"></script>
     <script>
-    // כרטיס לקוח → האזור האישי של הנבחן (בלשונית חדשה, כצפייה של איש צוות)
-    document.getElementById('openPersonalAreaBtn').addEventListener('click', async function () {
-        var zeout = (document.getElementById('clientCardModal') || {}).dataset ? document.getElementById('clientCardModal').dataset.zeout : '';
-        if (!zeout) return;
-        var win = window.open('about:blank', '_blank'); // נפתח מיד (אחרת הדפדפן חוסם)
-        var btn = this, html = btn.innerHTML;
-        btn.disabled = true; btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> פותח…';
-        try {
-            var r = await fetch('/masechet/api/clients/personal-area', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ zeout: zeout }) });
-            var j = await r.json();
-            if (!j.ok) throw new Error(j.error && j.error.message || 'שגיאה');
-            if (win) win.location = j.data.url; else location.href = j.data.url;
-        } catch (e) {
-            if (win) win.close();
-            alert('לא ניתן לפתוח את האזור האישי: ' + e.message);
-        } finally { btn.disabled = false; btn.innerHTML = html; }
+    // כרטיס לקוח → האזור האישי של הנבחן: קישור ישיר בלשונית חדשה (השרת מחבר ומעביר, בלי מסך ביניים)
+    document.getElementById('openPersonalAreaBtn').addEventListener('click', function () {
+        var z = document.getElementById('clientCardModal').dataset.zeout || '';
+        this.href = '/masechet/api/clients/personal-area?zeout=' + encodeURIComponent(z);
     });
     </script>
 </body>
