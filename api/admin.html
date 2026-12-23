@@ -1191,7 +1191,7 @@ async function openMessage(id) {
   ].join('');
   const tot = r.recipients.length, seen = r.recipients.filter((x) => x.seen_at).length, read = r.recipients.filter((x) => x.read_at).length;
   const reps = r.recipients.reduce((a, x) => a + x.replies.filter((y) => y.sender === 'user').length, 0);
-  const mailed = r.recipients.filter((x) => x.email_count).length;
+  const mailed = r.recipients.filter((x) => x.email_count || x.emailed_at).length;
   const stat = (ic, k, v, of) => `<div class="mdl-stat"><div class="k"><i class="fa ${ic}"></i> ${k}</div><div class="v">${v}${of != null ? `<small style="font-size:.8rem;color:var(--muted);font-weight:400"> / ${of}</small>` : ''}</div>${of ? `<div class="bar"><i style="width:${Math.round(v / of * 100)}%"></i></div>` : ''}</div>`;
   $('msgDlgStats').innerHTML = stat('fa-users', 'נמענים', tot) + stat('fa-check', 'נמסרה', seen, tot) + stat('fa-eye', 'נקראה', read, tot) + stat('fa-reply', 'תשובות', reps) + (nd.email ? stat('fa-envelope', 'שלחו למייל', mailed, tot) : '');
   $('mdlQuota').classList.toggle('hidden', !mailed);
@@ -1199,7 +1199,7 @@ async function openMessage(id) {
       <td><strong>${esc(x.name)}</strong></td>
       <td class="nowrap">${x.seen_at ? whenSite(x.seen_at, x.seen_site) : '<span class="tag off">טרם נמסרה</span>'}</td>
       <td class="nowrap">${x.read_at ? whenSite(x.read_at, x.read_site) : '<span class="tag off">טרם נקראה</span>'}</td>
-      <td class="nowrap">${x.email_count ? `<span class="tag ok">${x.email_count > 1 ? x.email_count + ' פעמים' : 'נשלח'}</span> <button type="button" class="secondary small" data-qreset="${x.account_id}" title="המשתמש יוכל לשלוח שוב למייל"><i class="fa fa-undo"></i> איפוס</button><div class="details">${esc(x.emailed_to || '')}</div>` : '<span class="details">—</span>'}</td>
+      <td class="nowrap">${(x.email_count || x.emailed_at) ? `<span class="tag ok">${x.email_count > 1 ? x.email_count + ' פעמים' : 'נשלח'}</span> <button type="button" class="secondary small" data-qreset="${x.account_id}" title="המשתמש יוכל לשלוח שוב למייל"><i class="fa fa-undo"></i> איפוס</button><div class="details">${esc(x.emailed_to || '')}</div>` : '<span class="details">—</span>'}</td>
     </tr>
     <tr><td colspan="4" style="border-top:none; padding-top:0">
       ${x.replies.map((y) => `<div style="margin:4px 0; padding:6px 10px; border-radius:8px; background:${y.sender === 'admin' ? '#eef2f8' : '#fff7e6'}; ${y.sender === 'admin' ? 'margin-right:30px' : 'margin-left:30px'}">

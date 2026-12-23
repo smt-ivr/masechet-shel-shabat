@@ -213,8 +213,8 @@ export async function resetEmailQuota(request, env, ctx, id) {
   if (!m) throw notFound('ההודעה לא נמצאה');
   const one = Number(b.account_id) || 0;
   const r = one
-    ? await env.DB.prepare('UPDATE ms_message_recipients SET email_count = 0 WHERE message_id = ? AND account_id = ?').bind(id, one).run()
-    : await env.DB.prepare('UPDATE ms_message_recipients SET email_count = 0 WHERE message_id = ?').bind(id).run();
+    ? await env.DB.prepare('UPDATE ms_message_recipients SET email_count = 0, emailed_at = NULL, emailed_to = NULL WHERE message_id = ? AND account_id = ?').bind(id, one).run()
+    : await env.DB.prepare('UPDATE ms_message_recipients SET email_count = 0, emailed_at = NULL, emailed_to = NULL WHERE message_id = ?').bind(id).run();
   let who = 'כל הנמענים';
   if (one) { const a = await env.DB.prepare('SELECT display_name FROM ms_accounts WHERE id = ?').bind(one).first(); who = a?.display_name || String(one); }
   await logAction(env, request, ctx, { kind: 'admin', action: 'איפוס מכסת מייל להודעה', target: m.title, details: { עבור: who } });
