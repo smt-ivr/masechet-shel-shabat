@@ -261,6 +261,39 @@ tr:last-child td { border-bottom: none; }
 .rq-tile small { color: #5b6478; font-size: .84rem; line-height: 1.45; }
 .rq-cta .pnote { margin: 0 18px 18px; }
 .rq-new .rq-kinds .pill.on { background: linear-gradient(135deg, #163a8f, #2f5fd0); border-color: transparent; }
+
+/* ===== ראש קומפקטי ===== */
+@media (max-width: 720px) {
+  .tabs { display: grid !important; grid-template-columns: repeat(4, 1fr); overflow: visible !important; gap: 4px; padding: 4px; }
+  .tabs button { flex-direction: column; gap: 2px !important; padding: 7px 2px !important; font-size: .74rem !important; white-space: nowrap; min-width: 0; }
+  .tabs button svg.i { width: 18px; height: 18px; }
+}
+.chip-user { display: none !important; }
+.hero { flex-direction: row; text-align: right; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 22px; border-radius: 22px; margin-bottom: 14px; flex-wrap: wrap; }
+.hero .hx { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; min-width: 0; }
+.hero .av { width: 54px; height: 54px; border-radius: 16px; margin: 0; font-size: 1.15rem; animation: none; flex-shrink: 0; }
+.hero h1 { font-size: 1.3rem; }
+.hero .meta { justify-content: flex-start; margin-top: 6px; }
+.hstats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, auto); gap: 8px; }
+.hs { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 14px; padding: 7px 14px; min-width: 84px; }
+.hs span { display: flex; align-items: center; gap: 5px; font-size: .76rem; color: rgba(255,255,255,.8); white-space: nowrap; }
+.hs span svg.i { width: 14px; height: 14px; }
+.hs b { display: block; font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
+@media (max-width: 720px) {
+  .hero { padding: 14px; gap: 12px; }
+  .hero .av { width: 44px; height: 44px; border-radius: 13px; font-size: 1rem; }
+  .hero h1 { font-size: 1.12rem; }
+  .hstats { grid-template-columns: repeat(4, 1fr); width: 100%; gap: 6px; }
+  .hs { min-width: 0; padding: 6px 8px; text-align: center; }
+  .hs span { justify-content: center; font-size: .7rem; }
+  .hs b { font-size: 1.12rem; }
+}
+.chart-card { padding: 0; margin-bottom: 14px; }
+.chart-card > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 14px 18px; font-weight: 700; color: #0b2259; }
+.chart-card > summary::-webkit-details-marker { display: none; }
+.chart-card > summary small { color: var(--muted); font-weight: 500; margin-right: auto; }
+.chart-card[open] > summary { border-bottom: 1px solid var(--line); }
+.chart-card > svg, .chart-card > div { margin: 10px 14px 14px; }
 </style>
 </head>
 <body>
@@ -558,13 +591,15 @@ tr:last-child td { border-bottom: none; }
   }
 
   function examsTab() {
+    const ch = chart(D.exams), st = D.stats || {};
+    const chartCard = ch ? `<details class="card chart-card"><summary><span class="hic">${icon('chart')}</span> מגמת הציונים <small>עברתם ${st.passed} מתוך ${st.count}</small></summary>${ch}</details>` : '';
     let list = D.exams.map((e, i) => [e, i]);
     if (filter === 'pass') list = list.filter(([e]) => e.score >= pass());
     if (filter === 'fail') list = list.filter(([e]) => e.score < pass());
     if (query) list = list.filter(([e]) => (e.title + ' ' + (e.number || '') + ' ' + (e.date || '')).includes(query));
     const pills = [['all', 'הכול'], ['pass', 'עברתי'], ['fail', 'לא עברתי']]
       .map(([k, t]) => `<button class="pill${filter === k ? ' on' : ''}" data-filter="${k}">${t}</button>`).join('');
-    return `<div class="filters">${pills}<input class="search" id="q" placeholder="חיפוש מבחן..." value="${esc(query)}"></div>
+    return `${chartCard}<div class="filters">${pills}<input class="search" id="q" placeholder="חיפוש מבחן..." value="${esc(query)}"></div>
       ${list.length ? list.map(([e, i]) => examHtml(e, i)).join('') : `<div class="card empty">${icon('book')}<p>${D.exams.length ? 'לא נמצאו מבחנים מתאימים' : 'עדיין לא נמצאו מבחנים שלכם'}</p>${!D.archive_ready ? '<p style="font-size:.85rem">המבחנים הקודמים נטענים כעת, הם יופיעו בעוד רגע</p>' : ''}</div>`}`;
   }
 
@@ -615,25 +650,22 @@ tr:last-child td { border-bottom: none; }
   function render() {
     const p = D.profile, s = D.stats;
     const tabs = [['exams', 'book', 'המבחנים שלי'], ['wins', 'trophy', D.settings.show_card ? 'זכיות וכרטיס' : 'זכיות'], ['profile', 'user', 'פרטים אישיים'], ['requests', 'msg', 'פניות']];
-    const ch = chart(D.exams);
     $('main').innerHTML = `
       ${D.staff ? `<div class="notice" style="background:#e9eefb;border-color:#c9d5f3;color:#14306b">${icon('info')}<div><b>צפייה של איש צוות</b> – ${esc(D.staff.name)}, אתם רואים את האזור האישי כפי שהנבחן רואה אותו. החיבור הזה מסתיים אוטומטית בעוד שעתיים, או ביציאה.</div></div>` : ''}
       ${D.settings.notice ? `<div class="notice">${icon('bell')}<div>${esc(D.settings.notice)}</div></div>` : ''}
       <div class="hero">
-        <span class="gbadge">האזור האישי שלכם</span>
-        <div class="av">${esc(initials(p.first + ' ' + p.last))}</div>
-        <div style="position:relative;z-index:1">
-          <h1>שלום, ${esc(p.first)} ${esc(p.last)}</h1>
-          <div class="meta">${p.status ? `<span class="tag">${esc(p.status)}</span>` : ''}<span class="tag ltr">ת"ז ${esc(p.zeout)}</span>${s.wins ? `<span class="tag gold">${icon('trophy')} ${s.wins} ${s.wins === 1 ? 'זכייה' : 'זכיות'}</span>` : ''}</div>
+        <div class="hx">
+          <div class="av">${esc(initials(p.first + ' ' + p.last))}</div>
+          <div><h1>שלום, ${esc(p.first)} ${esc(p.last)}</h1>
+          <div class="meta">${p.status ? `<span class="tag">${esc(p.status)}</span>` : ''}<span class="tag ltr">ת"ז ${esc(p.zeout)}</span>${s.wins ? `<span class="tag gold">${icon('trophy')} ${s.wins} ${s.wins === 1 ? 'זכייה' : 'זכיות'}</span>` : ''}</div></div>
+        </div>
+        <div class="hstats">
+          <div class="hs"><span>${icon('book')} מבחנים</span><b>${s.count}</b></div>
+          <div class="hs"><span>${icon('chart')} ממוצע</span><b>${s.avg != null ? s.avg : '—'}</b></div>
+          <div class="hs"><span>${icon('star')} שיא</span><b>${s.best != null ? s.best : '—'}</b></div>
+          <div class="hs"><span>${icon('gem')} נקודות</span><b>${p.points != null ? p.points : '—'}</b></div>
         </div>
       </div>
-      <div class="stats">
-        <div class="stat"><div class="sic">${icon('book')}</div><div><div class="k">מבחנים</div><div class="v">${s.count}</div></div></div>
-        <div class="stat"><div class="sic">${icon('chart')}</div><div><div class="k">ממוצע</div><div class="v">${s.avg != null ? s.avg : '—'}</div></div></div>
-        <div class="stat"><div class="sic gold">${icon('star')}</div><div><div class="k">ציון שיא</div><div class="v">${s.best != null ? s.best : '—'}</div></div></div>
-        <div class="stat"><div class="sic green">${icon('gem')}</div><div><div class="k">נקודות</div><div class="v">${p.points != null ? p.points : '—'}</div></div></div>
-      </div>
-      ${ch ? `<div class="card"><h3><span class="hic">${icon('chart')}</span> מגמת הציונים</h3><p class="desc">עברתם ${s.passed} מתוך ${s.count} מבחנים</p>${ch}</div>` : ''}
       <div class="tabs" role="tablist">${tabs.map(([k, ic, t]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}" role="tab">${icon(ic)} ${t}${k === 'requests' && D.requests_unread ? ` <span class="bdg">${D.requests_unread}</span>` : ''}</button>`).join('')}</div>
       <div id="tabBody">${tab === 'exams' ? examsTab() : tab === 'wins' ? winsTab() : tab === 'requests' ? requestsTab() : profileTab()}</div>`;
     const q = $('q');
