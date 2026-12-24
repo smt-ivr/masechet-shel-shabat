@@ -274,9 +274,23 @@ const MsSession = (() => {
 
     // ===== כניסה עם Google =====
     // הכפתור הרשמי של Google; אחרי בחירת חשבון השרת בודק שיש משתמש פעיל עם אותו מייל
+    // ההודעה לנבחנים במסך הכניסה – נשלטת מהגדרות הניהול
+    function applyStudentNote(n) {
+        const a = document.querySelector('.lg-student');
+        if (!a) return;
+        if (!n || (!n.title && !n.text)) { a.style.display = 'none'; return; }
+        const esc = (t) => String(t || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        a.href = /^(https:\/\/|\/)/.test(n.url || '') ? n.url : '/masechet/personal';
+        const sp = a.querySelector('span');
+        if (sp) sp.innerHTML = `${n.title ? `<b>${esc(n.title)}</b> ` : ''}${esc(n.text)}`;
+        a.style.display = '';
+    }
     async function setupGoogle(showError) {
         let clientId;
-        try { clientId = (await call('GET', 'auth/options', null, 8000)).google_client_id; } catch (e) { return; }
+        let opts;
+        try { opts = await call('GET', 'auth/options', null, 8000); } catch (e) { return; }
+        applyStudentNote(opts.student_note);
+        clientId = opts.google_client_id;
         if (!clientId) return;
         await new Promise((resolve, reject) => {
             const s = document.createElement('script');

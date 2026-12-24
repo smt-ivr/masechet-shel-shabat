@@ -222,7 +222,10 @@ export async function login(request, env) {
 
 export async function loginOptions(env) {
   const c = await getConfig(env);
-  return json({ google_client_id: c.google_enabled && c.google_client_id ? c.google_client_id : null });
+  return json({
+    google_client_id: c.google_enabled && c.google_client_id ? c.google_client_id : null,
+    student_note: c.login_student_on ? { title: c.login_student_title || '', text: c.login_student_text || '', url: c.login_student_url || '/masechet/personal' } : null,
+  });
 }
 
 // כניסה עם Google: Google מאמת את החתימה (tokeninfo); בודקים שהאסימון הונפק לאתר שלנו,

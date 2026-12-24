@@ -166,6 +166,10 @@
   @media (max-width:700px) { .st-block-form { grid-template-columns:1fr; } }
   .st-blk { display:flex; align-items:center; gap:12px; padding:11px 14px; border:1px solid var(--border); border-radius:12px; margin-top:8px; background:#fff; }
   .st-blk .bi { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; background:var(--danger-soft); color:var(--danger); flex-shrink:0; }
+  .ls-prev { display:flex; align-items:center; gap:12px; padding:11px 14px; border-radius:12px; background:#fff8e6; border:1px solid #f3dca0; color:#7a5a00; font-size:.9rem; }
+  .ls-prev > i:first-child { font-size:1.2rem; color:#c48a00; }
+  .ls-prev.off { background:#f7f8fb; border-style:dashed; }
+  .ls-prev span { flex:1; }
   .md-opts { display:grid; gap:8px; padding:12px; border:1px solid var(--border); border-radius:12px; background:#fff; }
   .md-max { padding-right:26px; color:var(--muted); }
   .md-max.off { opacity:.45; pointer-events:none; }
@@ -653,6 +657,17 @@
             <div class="full"><label class="check"><input type="checkbox" id="stCard"> להציג את כרטיס נדרים: יתרה והיסטוריית טעינות</label></div>
             <div class="full"><label class="f" for="stNotice">הודעה לנבחנים (מוצגת בראש האזור האישי, ריק = בלי הודעה)</label><textarea id="stNotice" maxlength="600" style="min-height:60px"></textarea></div>
             <div class="full"><label class="f" for="stClosed">הודעה כשהאזור האישי סגור</label><input id="stClosed" maxlength="300"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><i class="fa fa-graduation-cap"></i> הודעה לנבחנים במסך הכניסה של המנהלים</legend>
+          <label class="check"><input type="checkbox" id="lsOn"> להציג במסך הכניסה הודעה שמפנה נבחנים לאזור האישי</label>
+          <div class="grid" style="margin-top:10px">
+            <div><label class="f" for="lsTitle">שורה מודגשת</label><input id="lsTitle" maxlength="80"></div>
+            <div><label class="f" for="lsText">טקסט</label><input id="lsText" maxlength="160"></div>
+            <div class="full"><label class="f" for="lsUrl">לאן מעבירה לחיצה</label><input id="lsUrl" class="ltr" maxlength="300"><div class="hint">ברירת מחדל: /masechet/personal (האזור האישי)</div></div>
+            <div class="full"><div class="hint" style="margin:0 0 6px">תצוגה מקדימה</div><div id="lsPrev" class="ls-prev"></div></div>
           </div>
         </fieldset>
 
@@ -1881,6 +1896,13 @@ function statusRow(code = '', name = '') {
 $('addStatusBtn').onclick = () => statusRow(String($('statusRows').children.length + 1), '');
 const readStatuses = () => [...document.querySelectorAll('#statusRows > div')].map((d) => ({ code: d.querySelector('.st-code').value.trim(), name: d.querySelector('.st-name').value.trim() })).filter((x) => x.code || x.name);
 
+function lsPaint() {
+  const on = $('lsOn').checked;
+  $('lsPrev').innerHTML = on ? `<i class="fa fa-graduation-cap"></i><span>${$('lsTitle').value ? `<b>${esc($('lsTitle').value)}</b> ` : ''}${esc($('lsText').value)}</span><i class="fa fa-arrow-left"></i>` : '<span class="details">ההודעה כבויה – לא תוצג במסך הכניסה</span>';
+  $('lsPrev').classList.toggle('off', !on);
+}
+['lsOn', 'lsTitle', 'lsText'].forEach((id) => $(id).addEventListener('input', lsPaint));
+$('lsOn').addEventListener('change', lsPaint);
 function fillSettings(s) {
   settings = s; loaded.settings = true;
   $('sYemot').value = ''; secretState('sYemotState', s.yemot_token_set, s.yemot_token_hint);
@@ -1895,6 +1917,7 @@ function fillSettings(s) {
   $('stOn').checked = !!s.student_enabled; $('stLogin').value = s.student_login || 'phone4'; $('stPass').value = s.student_pass_score || '80';
   $('stAnswers').checked = !!s.student_show_answers; $('stCard').checked = !!s.student_show_card;
   $('stNotice').value = s.student_notice || ''; $('stClosed').value = s.student_closed_text || '';
+  $('lsOn').checked = !!s.login_student_on; $('lsTitle').value = s.login_student_title || ''; $('lsText').value = s.login_student_text || ''; $('lsUrl').value = s.login_student_url || ''; lsPaint();
   let paths = {}; try { paths = JSON.parse(s.yemot_paths || '{}'); } catch { paths = {}; }
   fillPaths(s.yemot_path_fields, Array.isArray(paths) ? {} : paths);
   let sts = []; try { sts = JSON.parse(s.client_statuses || '[]'); } catch { sts = []; }
@@ -1922,6 +1945,7 @@ $('settingsForm').addEventListener('submit', async (e) => {
       student_enabled: $('stOn').checked, student_login: $('stLogin').value, student_pass_score: $('stPass').value,
       student_show_answers: $('stAnswers').checked, student_show_card: $('stCard').checked,
       student_notice: $('stNotice').value, student_closed_text: $('stClosed').value,
+      login_student_on: $('lsOn').checked, login_student_title: $('lsTitle').value, login_student_text: $('lsText').value, login_student_url: $('lsUrl').value,
       yemot_paths: readPaths(), client_statuses: readStatuses(),
       resend_api_key: $('sResend').value, mail_from: $('sFrom').value, site_url: $('sSite').value, ...welcomeFields(),
     };
